@@ -64,6 +64,7 @@ function openPhone(){
  setPhonePage(0);
  puzzleStage=null;
  document.getElementById('phoneAppView').classList.remove('active');
+ closeScreen('roomScreen');
  showScreen('phoneScreen');
 }
 
@@ -72,6 +73,7 @@ function closePhone(){
  puzzleStage=null;
  document.getElementById('phoneAppView').classList.remove('active');
  closeScreen('phoneScreen');
+ showScreen('roomScreen');
 }
 
 function phoneBack(){
