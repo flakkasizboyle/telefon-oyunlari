@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Satranç 2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/chess.css"></head><body>
+
+
+    <div id="appShell">
+        <!-- 1. ÜST DURUM VE EKONOMİ ÇUBUĞU -->
+        <header class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-xl px-2 py-1.5 flex items-center justify-between gap-1 shadow">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <div id="turnBanner" class="px-2 py-1 rounded-lg font-bold text-[10px] sm:text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 truncate">
+                    <span class="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="turnText" class="truncate">SEN (T1)</span>
+                </div>
+                <!-- Altın Göstergeleri -->
+                <div class="flex items-center gap-1 bg-slate-950 border border-amber-500/30 rounded-lg px-2 py-1 text-[11px] font-extrabold text-amber-400 shrink-0" title="Senin Altının">
+                    <span>💰</span>
+                    <span id="playerGoldText">100</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1 bg-slate-950 border border-rose-500/30 rounded-lg px-2 py-1 text-[10px] font-bold text-rose-300 shrink-0" title="Yapay Zeka Altını">
+                    <span>🤖</span>
+                    <span id="aiGoldText">100</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+                <button id="endTurnTopBtn" disabled class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[10px] sm:text-[11px] font-bold disabled:opacity-35 transition">
+                    Bitir ⏭
+                </button>
+                <button id="soundToggleBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs">
+                    🔊
+                </button>
+                <button id="helpBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold">
+                    ?
+                </button>
+                <button id="restartBtn" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] sm:text-[11px] font-bold transition">
+                    Yeni
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. ORTA 16x16 SATRANÇ TAHTASI -->
+        <main id="boardWrapper">
+            <div id="boardContainer">
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- Oyun Sonu Katmanı -->
+                <div id="gameOverOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
+                    <div id="gameOverIcon" class="text-5xl mb-2">🏆</div>
+                    <h2 id="gameOverTitle" class="text-2xl font-black text-white mb-1">ZAFER!</h2>
+                    <p id="gameOverDesc" class="text-slate-300 text-xs mb-4 max-w-xs">Düşman Şah imha edildi.</p>
+                    <button id="playAgainBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white text-sm font-bold shadow-lg active:scale-95 transition">
+                        Tekrar Oyna
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. ALT ASKER SATIN ALMA BARI VE SEÇİLİ BİRİM PANELİ -->
+        <footer class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-xl p-2 flex flex-col gap-1.5 shadow">
+            <!-- Asker Satın Alma Barı -->
+            <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider shrink-0 px-1">🛒 İkmal:</span>
+                <div id="shopBar" class="grid grid-cols-5 gap-1 flex-1">
+                    <button data-buy="PAWN" class="shop-btn bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-lg py-1 px-1 flex flex-col items-center justify-center transition disabled:opacity-40">
+                        <span class="text-sm leading-none">♙</span>
+                        <span class="text-[9px] font-bold text-slate-300 mt-0.5">Piyon</span>
+                        <span class="text-[9px] font-extrabold text-amber-400">30💰</span>
+                    </button>
+                    <button data-buy="KNIGHT" class="shop-btn bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-lg py-1 px-1 flex flex-col items-center justify-center transition disabled:opacity-40">
+                        <span class="text-sm leading-none">♘</span>
+                        <span class="text-[9px] font-bold text-slate-300 mt-0.5">At</span>
+                        <span class="text-[9px] font-extrabold text-amber-400">60💰</span>
+                    </button>
+                    <button data-buy="BISHOP" class="shop-btn bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-lg py-1 px-1 flex flex-col items-center justify-center transition disabled:opacity-40">
+                        <span class="text-sm leading-none">♗</span>
+                        <span class="text-[9px] font-bold text-slate-300 mt-0.5">Fil</span>
+                        <span class="text-[9px] font-extrabold text-amber-400">70💰</span>
+                    </button>
+                    <button data-buy="ROOK" class="shop-btn bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-lg py-1 px-1 flex flex-col items-center justify-center transition disabled:opacity-40">
+                        <span class="text-sm leading-none">♖</span>
+                        <span class="text-[9px] font-bold text-slate-300 mt-0.5">Kale</span>
+                        <span class="text-[9px] font-extrabold text-amber-400">90💰</span>
+                    </button>
+                    <button data-buy="QUEEN" class="shop-btn bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-lg py-1 px-1 flex flex-col items-center justify-center transition disabled:opacity-40">
+                        <span class="text-sm leading-none">♕</span>
+                        <span class="text-[9px] font-bold text-slate-300 mt-0.5">Vezir</span>
+                        <span class="text-[9px] font-extrabold text-amber-400">150💰</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seçili Birim & Aksiyon Satırı -->
+            <div class="flex items-center justify-between gap-2 min-h-[40px] border-t border-slate-800/80 pt-1.5">
+                <div id="noSelectionMsg" class="w-full text-center text-[11px] text-slate-400 truncate">
+                    Taş seçip hareket/ateş et veya üstteki bar'dan asker alıp ilk 4 sıraya yerleştir.
+                </div>
+
+                <div id="unitDetails" class="hidden w-full flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center text-xl" id="unitIcon">♙</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="unitName" class="font-extrabold text-xs text-white truncate">Piyon</span>
+                                <span id="unitHpText" class="text-[10px] font-bold text-emerald-400">40/40</span>
+                            </div>
+                            <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+                                <div id="unitHpBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 100%"></div>
+                            </div>
+                            <div id="weaponStatsLine" class="text-[9px] text-amber-300 font-semibold mt-0.5 truncate">
+                                🔫 Tek Kurşun • Menzil: 1 • 25 Hasar
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button id="moveModeBtn" disabled class="px-2 py-1.5 rounded-lg font-bold text-[11px] bg-blue-600 text-white disabled:opacity-35 transition">
+                            👣 Git
+                        </button>
+                        <button id="fireModeBtn" disabled class="px-2 py-1.5 rounded-lg font-bold text-[11px] bg-red-600 text-white disabled:opacity-35 transition">
+                            🎯 Ateş
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canlı Savaş Bildirimi -->
+            <div id="liveBannerLog" class="bg-slate-950/90 border border-slate-800/90 rounded-lg px-2 py-1 text-[10px] text-slate-300 truncate">
+                ⚔️ 16x16 Savaş Alanı hazır! 16 taş ile başla, siperleri kullan, altınla takviye çağır.
+            </div>
+        </footer>
+    </div>
+
+    <!-- Rehber Modalı -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full max-h-[85dvh] overflow-y-auto p-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                <h2 class="text-base font-black text-amber-400">📖 Satranç 2 (16x16) — Savaş Kuralları</h2>
+                <button id="closeHelpBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="bg-slate-950 border border-amber-500/30 p-2.5 rounded-xl">
+                    <div class="font-bold text-amber-300">🧱 Harita Engelleri</div>
+                    <p class="text-slate-300 mt-1">• <b>Alçak Siper (Turuncu Barikat):</b> Kurşun, bumerang ve füzeleri durdurur; ancak havadan giden <b>Bombalar</b> üzerinden aşabilir!</p>
+                    <p class="text-slate-300 mt-1">• <b>Yüksek Engel (Koyu Kırmızı Zırhlı Duvar):</b> Hem doğrudan atışları hem de havadan giden <b>Bombaları</b> tamamen bloklar. Üzerinden hiçbir atış geçemez.</p>
+                </div>
+                <div class="bg-slate-950 border border-emerald-500/30 p-2.5 rounded-xl">
+                    <div class="font-bold text-emerald-300">💰 Altın & Asker Satın Alma</div>
+                    <p class="text-slate-300 mt-1">Her iki taraf klasik <b>16 taş</b> ile başlar. Düşman taşlarını yok ettikçe altın kazanırsın; alt bardan asker alıp yalnızca <b>kendi ilk 4 sıran</b> (en alttaki 4 satır) içindeki boş karelere yerleştirebilirsin.</p>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-1">
+                    <div><b>♙ Piyon (30💰 | Menzil 1):</b> Tek kurşun (25 hasar). Ödül: +25💰</div>
+                    <div><b>♘ At (60💰 | Menzil 2):</b> Gidiş-dönüş bumerang (25 hasar, yol üstü herkese). Ödül: +45💰</div>
+                    <div><b>♗ Fil (70💰 | Menzil 3):</b> Doğrusal füze (40 hasar). Ödül: +50💰</div>
+                    <div><b>♖ Kale (90💰 | Menzil 3):</b> Havadan 3x3 alan bombası (15 hasar). Ödül: +65💰</div>
+                    <div><b>♕ Vezir (150💰 | Menzil 4):</b> 3 Füze (3x20) + 1 Havadan Bomba (15). Ödül: +100💰</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+<script src="js/chess.js"></script></body></html>

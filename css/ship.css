@@ -1,0 +1,158 @@
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#667d55;touch-action:none;font-family:monospace}
+canvas#game{width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:fixed;top:15px;left:15px;color:#e1f2f5;font-size:12px;letter-spacing:2px;text-shadow:2px 2px #12334c;pointer-events:none}
+#coords{font-size:10px;color:#a7d2dc;margin-top:7px}
+#fishCounter{font-size:10px;color:#b8f2b0;margin-top:4px}
+#inventoryButton{position:fixed;top:15px;right:15px;width:44px;height:40px;border:2px solid #b9dce2;background:#17435d;color:#e8f5f5;font:bold 18px monospace;line-height:1;box-shadow:0 3px 0 #0a2c42;border-radius:5px;z-index:6;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#inventoryButton:active{transform:translateY(2px);box-shadow:0 1px 0 #0a2c42}
+#joystick{position:fixed;left:25px;bottom:25px;width:120px;height:120px;border:2px solid #8bb5c2;background:#163f5a66;border-radius:50%;touch-action:none}
+#stick{position:absolute;left:34px;top:34px;width:48px;height:48px;border:3px solid #c2e2e8;background:#6599ad;border-radius:50%;box-shadow:0 3px 0 #244d63;pointer-events:none}
+#hint{position:fixed;right:15px;bottom:25px;color:#c0dce3a0;font-size:10px;text-align:right;pointer-events:none}
+#shipsButton{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);border:2px solid #b9dce2;background:#17435d;color:#e8f5f5;padding:13px 25px;font:bold 12px monospace;letter-spacing:2px;box-shadow:0 4px 0 #0a2c42;border-radius:5px;z-index:5;cursor:pointer}
+#shipsButton:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #0a2c42}
+#shipPanel,#dockPanel,#fishingPanel,#shopPanel,#inventoryPanel{display:none;position:fixed;inset:0;background:#061d2ef2;z-index:10;color:#e8f5f5;overflow-y:auto;padding:22px 16px 35px;touch-action:pan-y}
+#shipPanel.open,#dockPanel.open,#fishingPanel.open,#shopPanel.open,#inventoryPanel.open{display:block}
+.panelHead{display:flex;align-items:center;justify-content:space-between;max-width:650px;margin:0 auto 20px}
+.panelHead h2{font-size:17px;letter-spacing:3px}
+.panelClose{background:#234e65;border:1px solid #8eb9c5;color:white;padding:9px 14px;font-family:monospace;cursor:pointer}
+#shipList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:800px;margin:auto}
+.shipCard{background:#123b54;border:2px solid #315e73;border-radius:5px;padding:10px;min-width:0}
+.shipCard.selected{border-color:#9ed9c8;background:#194b59}
+.shipPreview{width:100%;height:145px;display:block;background:#174e70;border-radius:3px;image-rendering:pixelated}
+.shipName{font-size:12px;margin-top:9px;color:#f0f6ee}
+.shipDesc{font-size:9px;line-height:1.6;color:#a9cbd4;margin-top:5px;min-height:29px}
+.shipCard button,.shopButton{width:100%;margin-top:9px;padding:12px 7px;background:#477c79;color:white;border:1px solid #82aaa0;font:bold 11px monospace;letter-spacing:1px;cursor:pointer}
+.shipCard.selected button{background:#7eae8e;color:#102f3a}
+#panelNote{max-width:650px;margin:17px auto 0;color:#8eafbc;font-size:10px;line-height:1.6;text-align:center}
+.dockIntro{max-width:560px;margin:0 auto 18px;color:#a9cbd4;font-size:11px;line-height:1.8;text-align:center}
+.shopGrid{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shopCard{background:#123b54;border:2px solid #315e73;padding:16px 12px;border-radius:5px;text-align:center;min-height:125px}
+.shopIcon{font-size:29px;margin-bottom:9px}
+.shopCard h3{font-size:12px;letter-spacing:1px;margin-bottom:7px}
+.shopCard p{font-size:9px;line-height:1.5;color:#a9cbd4}
+.shopCard button{width:100%;margin-top:12px;padding:10px;background:#477c79;color:white;border:0;font:bold 10px monospace;cursor:pointer}
+#shopMessage{max-width:560px;margin:18px auto;color:#b6d8d7;text-align:center;font-size:11px;line-height:1.8}
+
+/* 7 SLOTLU FOTOĞRAF ENVANTERİ */
+.invBox{max-width:560px;margin:0 auto;background:#10364d;border:2px solid #4d858c;border-radius:8px;padding:16px}
+.invSub{font-size:11px;color:#a9cbd4;margin-bottom:14px;text-align:center;line-height:1.6}
+.invGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.invSlot{position:relative;background:#0a2638;border:2px solid #356775;border-radius:6px;padding:8px 6px;text-align:center;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;cursor:pointer}
+.invSlot.empty{opacity:.42;border-style:dashed;cursor:default}
+.invThumb{width:46px;height:46px;object-fit:cover;border-radius:4px;border:1px solid #8eb9c5;margin-bottom:5px}
+.invName{font-size:10px;color:#e8f5f5;font-weight:bold;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invCount{position:absolute;top:5px;right:5px;background:#2f8c63;color:#eafff2;border:1px solid #8ce8b6;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:bold}
+.invRemaining{margin-top:20px;padding-top:16px;border-top:1px solid #2e5d6b;text-align:center;font-size:clamp(22px, 5.5vw, 32px);font-weight:900;letter-spacing:2px;color:#9cffad;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+
+/* MİNİ OYUN PANELİ */
+.fishingStage{position:relative;max-width:440px;margin:10px auto 0;background:#10364d;border:2px solid #4d858c;border-radius:8px;padding:16px;text-align:center;touch-action:none;user-select:none}
+.fishingSub{font-size:11px;color:#b8dfe6;margin-bottom:14px;line-height:1.6}
+.fishingArena{display:flex;justify-content:center;align-items:center;gap:18px;margin:0 auto 14px;height:310px}
+.fishingTrack{position:relative;width:44px;height:300px;background:#092538;border:3px solid #86b9c2;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 12px #000a}
+.fishingBar{position:absolute;left:3px;right:3px;height:74px;background:rgba(116,227,138,.42);border:2px solid #9cffad;border-radius:5px;box-shadow:0 0 10px rgba(124,255,148,.45)}
+.fishingFish{position:absolute;left:50%;width:26px;height:26px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:17px;filter:drop-shadow(0 2px 2px #000);border-radius:4px;overflow:hidden;background:#133d56;border:1px solid #9be3e8}
+.fishingFish img{width:100%;height:100%;object-fit:cover;display:block}
+.fishingMeterWrap{width:20px;height:300px;background:#092538;border:3px solid #86b9c2;border-radius:8px;overflow:hidden;display:flex;align-items:flex-end}
+.fishingMeterFill{width:100%;height:28%;background:#5ce68a;transition:background-color .12s}
+.fishingStatus{min-height:36px;font-size:12px;color:#e8f5f5;margin-bottom:12px;line-height:1.5}
+.fishingActions{display:flex;gap:10px;justify-content:center}
+.fishingBtn{background:#477c79;color:#fff;border:1px solid #96c7bf;padding:11px 16px;font:bold 11px monospace;border-radius:5px;cursor:pointer}
+.fishingBtn.primary{background:#2f8c63;border-color:#96f2c2}
+
+/* TAM EKRAN FOTOĞRAF GÖSTERİMİ */
+#photoRevealOverlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:40;
+ background:rgba(4,16,26,.95);
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ cursor:default;
+ touch-action:none;
+}
+#photoRevealOverlay.open{display:flex}
+#photoRevealOverlay.dismissable{cursor:pointer;touch-action:manipulation}
+#photoRevealImg{
+ width:100vw;
+ height:100vh;
+ object-fit:contain;
+ transform:scale(0.06);
+ opacity:0.15;
+ transition:transform 1.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease-out;
+ user-select:none;
+ pointer-events:none;
+}
+#photoRevealOverlay.expanded #photoRevealImg{
+ transform:scale(1);
+ opacity:1;
+}
+#denemeText{
+ display:none;
+ position:fixed;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ font-family:monospace;
+ font-weight:900;
+ font-size:clamp(46px, 13vw, 118px);
+ letter-spacing:8px;
+ color:#39ff14;
+ text-shadow:0 4px 18px rgba(0,0,0,.95), 0 0 24px rgba(57,255,20,.65);
+ z-index:45;
+ pointer-events:none;
+ user-select:none;
+}
+#denemeText.show{display:block}
+#revealHint{
+ display:none;
+ position:fixed;
+ bottom:18px;
+ left:50%;
+ transform:translateX(-50%);
+ color:#d9eef3c8;
+ font-size:11px;
+ letter-spacing:1px;
+ text-shadow:0 2px 6px #000;
+ pointer-events:none;
+ z-index:46;
+ background:rgba(4,16,26,.65);
+ padding:6px 12px;
+ border-radius:4px;
+}
+#revealHint.show{display:block}
+
+/* OYUN SONU EKRANI */
+#gameEndOverlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:#04111b;
+ color:#f2f8f5;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ user-select:none;
+}
+#gameEndOverlay.open{display:flex}
+#gameEndOverlay h1{
+ font-size:clamp(64px, 18vw, 150px);
+ letter-spacing:14px;
+ color:#9cffad;
+ text-shadow:0 0 30px rgba(156,255,173,.45);
+}
+
+@media(max-width:390px){
+ #shipList{gap:8px}
+ .shipPreview{height:125px}
+ .shipCard{padding:7px}
+ .shopGrid{gap:8px}
+ .shopCard{padding:12px 8px}
+ .invGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .invThumb{width:38px;height:38px}
+ .invName{font-size:9px}
+}

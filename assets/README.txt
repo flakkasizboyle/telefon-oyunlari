@@ -1,0 +1,1 @@
+Orijinal telefon görsellerinin büyük bölümü index.html içinde gömülü data URI olarak korunmuştur. Gemi oyununun fotoğraf/tekne görselleri orijinal kaynak dosyada olduğu gibi uzak URL'lerden yüklenir. Bu nedenle bu görseller için internet bağlantısı gerekir.
