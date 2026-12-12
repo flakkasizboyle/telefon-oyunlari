@@ -1,8 +1,8 @@
 
 {
   "id": "/telefon-oyunlari/",
-  "name": "Telefon Oyunları",
-  "short_name": "Oyunlar",
+  "name": "Böcü Phone",
+  "short_name": "Böcü Phone",
   "description": "Telefon, satranç ve gemi oyunları",
   "start_url": "/telefon-oyunlari/",
   "scope": "/telefon-oyunlari/",
