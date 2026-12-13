@@ -68,8 +68,8 @@ function openPhone(){
 }
 
 function closePhone(){
- if(window.parent!==window){
-  window.parent.postMessage('boc-phone-close-page',window.location.origin);
+ if(window.parent!==window && typeof window.parent.closeGamePage==='function'){
+  window.parent.closeGamePage();
  }else{
   window.location.href='index.html';
  }
