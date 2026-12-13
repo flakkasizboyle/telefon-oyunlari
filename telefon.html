@@ -596,24 +596,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-<script>
-(() => {
-  const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  async function restoreFullscreen() {
-    if (active()) return;
-    try {
-      if (sessionStorage.getItem("bocPhoneFullscreen") !== "1") return;
-      const el = document.documentElement;
-      if (el.requestFullscreen) {
-        try { await el.requestFullscreen({ navigationUI: "hide" }); }
-        catch (_) { await el.requestFullscreen(); }
-      } else if (el.webkitRequestFullscreen) {
-        el.webkitRequestFullscreen();
-      }
-    } catch (_) {}
-  }
-  window.addEventListener("load", restoreFullscreen);
-})();
-</script>
+
 </body>
 </html>
