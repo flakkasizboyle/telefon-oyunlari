@@ -49,15 +49,6 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}body{min-height:100vh;
 .touch-buttons button,.action-button{border:1px solid #555b6b;border-radius:8px;background:#292e3b;color:#eee;padding:12px 7px;font-size:12px;cursor:pointer}
 .message{min-height:22px;font-size:13px;margin-top:9px;color:#d6b98b}
 
-/* TAM EKRAN KONTROLÜ — oyun ölçülerine müdahale etmez */
-#fullscreenToggle{
- position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
- z-index:100000;border:1px solid #8294a8;border-radius:8px;background:rgba(12,22,34,.88);
- color:#fff;padding:9px 12px;font:600 11px Arial,sans-serif;letter-spacing:.2px;
- box-shadow:0 2px 10px #0008;cursor:pointer;touch-action:manipulation;
-}
-#fullscreenToggle:active{transform:scale(.97)}
-
 /* TELEFON */
 #phoneScreen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;padding:0;overflow:hidden;align-items:stretch;justify-content:stretch;background:#08090d}
 .phone-shell{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;position:relative;overflow:hidden;border-radius:0;box-shadow:none;background-image:none;border-radius:12px;box-shadow:0 15px 55px #000c}
@@ -552,7 +543,6 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}body{min-height:100vh;
 </style>
 </head>
 <body>
-<button id="fullscreenToggle" type="button" onclick="toggleGameFullscreen()">⛶ Tam Ekran</button>
 <div class="screen active" id="phoneScreen">
 <div class="phone-shell" id="phoneShell">
 <div class="phone-page-track" id="phonePageTrack">
@@ -605,6 +595,25 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/telefon-oyunlari/service-worker.js", { scope: "/telefon-oyunlari/" }).catch(err => console.error("Service worker kaydı başarısız:", err));
   });
 }
+</script>
+<script>
+(() => {
+  const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  async function restoreFullscreen() {
+    if (active()) return;
+    try {
+      if (sessionStorage.getItem("bocPhoneFullscreen") !== "1") return;
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        try { await el.requestFullscreen({ navigationUI: "hide" }); }
+        catch (_) { await el.requestFullscreen(); }
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (_) {}
+  }
+  window.addEventListener("load", restoreFullscreen);
+})();
 </script>
 </body>
 </html>
