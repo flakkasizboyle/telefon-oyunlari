@@ -44,7 +44,7 @@ window.closeGamePage = function(){
   gameFrame.src="about:blank";
 };
 window.addEventListener("message",event=>{
-  if(event.origin!==location.origin)return;
+  if(event.origin!==location.origin || event.source!==gameFrame.contentWindow)return;
   if(event.data==="boc-phone-close-page"){
     window.closeGamePage();
   }
@@ -61,7 +61,9 @@ if ("serviceWorker" in navigator) {
 (() => {
   const button = document.getElementById("fullscreenStart");
   const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const refresh = () => { if (button) { let used = false; try { used = sessionStorage.getItem("bocPhoneFullscreenUsedV2") === "1"; } catch (_) {} button.hidden = isFullscreen() || used; } };
+  const refresh = () => {
+    if (button) button.hidden = isFullscreen();
+  };
   async function enterFullscreen() {
     try {
       const el = document.documentElement;
@@ -74,21 +76,10 @@ if ("serviceWorker" in navigator) {
     } catch (_) {}
     refresh();
   }
-  if (button) button.addEventListener("click", async () => {
-    await enterFullscreen();
-    if (isFullscreen()) {
-      try { sessionStorage.setItem("bocPhoneFullscreenUsedV2", "1"); } catch (_) {}
-      refresh();
-    }
-  });
+  if (button) button.addEventListener("click", enterFullscreen);
   document.addEventListener("fullscreenchange", refresh);
   document.addEventListener("webkitfullscreenchange", refresh);
   refresh();
-  try {
-    if (sessionStorage.getItem("bocPhoneFullscreen") === "1" && !isFullscreen()) {
-      enterFullscreen();
-    }
-  } catch (_) {}
 })();
 </script>
 </body>
