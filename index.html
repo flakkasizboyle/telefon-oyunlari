@@ -34,11 +34,11 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
   <button class="hotspot book-hotspot" aria-label="Kitabı aç" onclick="openGamePage('kitap.html')"></button>
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="openGamePage('telefon.html')"></button>
 </main>
-<div class="version-label">v.3</div>
+<div class="version-label">v.4</div>
 <script>
 const gameFrame=document.getElementById("pageFrame");
 function openGamePage(page){
-  gameFrame.src=page + "?v=3";
+  gameFrame.src=page + "?v=4";
   gameFrame.classList.add("active");
 }
 window.closeGamePage = function(){
