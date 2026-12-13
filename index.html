@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#08090d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/telefon-oyunlari/manifest.json">
+<link rel="apple-touch-icon" href="/telefon-oyunlari/assets/icon-192.png">
 <title>Oda</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -21,5 +26,12 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
   <button class="hotspot book-hotspot" aria-label="Kitabı aç" onclick="location.href='kitap.html'"></button>
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="location.href='telefon.html'"></button>
 </main>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/telefon-oyunlari/service-worker.js", { scope: "/telefon-oyunlari/" }).catch(err => console.error("Service worker kaydı başarısız:", err));
+  });
+}
+</script>
 </body>
 </html>
