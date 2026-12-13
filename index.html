@@ -61,7 +61,7 @@ if ("serviceWorker" in navigator) {
 (() => {
   const button = document.getElementById("fullscreenStart");
   const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const refresh = () => { if (button) { let used = false; try { used = sessionStorage.getItem("bocPhoneFullscreen") === "1"; } catch (_) {} button.hidden = isFullscreen() || used; } };
+  const refresh = () => { if (button) { let used = false; try { used = sessionStorage.getItem("bocPhoneFullscreenUsedV2") === "1"; } catch (_) {} button.hidden = isFullscreen() || used; } };
   async function enterFullscreen() {
     try {
       const el = document.documentElement;
@@ -77,7 +77,7 @@ if ("serviceWorker" in navigator) {
   if (button) button.addEventListener("click", async () => {
     await enterFullscreen();
     if (isFullscreen()) {
-      try { sessionStorage.setItem("bocPhoneFullscreen", "1"); } catch (_) {}
+      try { sessionStorage.setItem("bocPhoneFullscreenUsedV2", "1"); } catch (_) {}
       refresh();
     }
   });
