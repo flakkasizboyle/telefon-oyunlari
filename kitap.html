@@ -13,7 +13,7 @@ body{position:relative}
 </style>
 </head>
 <body>
-<button class="close-button" aria-label="Odaya dön" onclick="window.parent!==window ? window.parent.postMessage('boc-phone-close-page',window.location.origin) : location.href='index.html'">×</button>
+<button class="close-button" aria-label="Odaya dön" onclick="if(window.parent!==window){if(typeof window.parent.closeGamePage==='function'){window.parent.closeGamePage()}else{window.parent.postMessage('boc-phone-close-page','*')}}else{location.href='index.html'}">×</button>
 
 </body>
 </html>
