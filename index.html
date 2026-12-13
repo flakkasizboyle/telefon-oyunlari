@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>Oda</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08090d}
+body{display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.room{position:relative;height:min(100dvh,177.7778vw);aspect-ratio:756 / 1344;max-width:100vw;background:url("oda.jpeg") center/100% 100% no-repeat}
+.hotspot{position:absolute;display:block;padding:0;border:0;background:transparent;cursor:pointer}
+.hotspot:focus-visible{outline:2px solid #ffffffaa;outline-offset:2px}
+.book-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(6.6574% 57.2857%,21.3849% 55.9464%,18.9153% 52.1763%,3.7474% 53.1682%,6.1283% 57.3348%)}
+.phone-hotspot{left:71%;top:50%;width:12%;height:7%}
+</style>
+</head>
+<body>
+<main class="room" aria-label="Oda">
+  <button class="hotspot book-hotspot" aria-label="Kitabı aç" onclick="location.href='kitap.html'"></button>
+  <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="location.href='telefon.html'"></button>
+</main>
+</body>
+</html>
