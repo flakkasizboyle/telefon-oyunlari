@@ -69,7 +69,11 @@ function openPhone(){
 
 function closePhone(){
  if(window.parent!==window){
-  window.parent.postMessage('boc-phone-close-page',window.location.origin);
+  if(typeof window.parent.closeGamePage==='function'){
+   window.parent.closeGamePage();
+  }else{
+   window.parent.postMessage('boc-phone-close-page','*');
+  }
  }else{
   window.location.href='index.html';
  }
