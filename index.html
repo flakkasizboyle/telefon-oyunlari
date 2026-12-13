@@ -36,7 +36,7 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 <script>
 const gameFrame=document.getElementById("pageFrame");
 function openGamePage(page){
-  gameFrame.src=page;
+  gameFrame.src=page === "kitap.html" ? "kitap.html?v=20261213-2" : page;
   gameFrame.classList.add("active");
 }
 window.closeGamePage = function(){
@@ -52,7 +52,9 @@ window.addEventListener("message",event=>{
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/telefon-oyunlari/service-worker.js", { scope: "/telefon-oyunlari/" }).catch(err => console.error("Service worker kaydı başarısız:", err));
+    navigator.serviceWorker.register("/telefon-oyunlari/service-worker.js", { scope: "/telefon-oyunlari/" })
+      .then(registration => registration.update())
+      .catch(err => console.error("Service worker kaydı başarısız:", err));
   });
 }
 </script>
