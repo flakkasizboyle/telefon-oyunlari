@@ -1,4 +1,4 @@
-const CACHE_NAME = "boc-phone-v3";
+const CACHE_NAME = "boc-phone-v4";
 const BASE = "/telefon-oyunlari/";
 const CORE_FILES = [
   BASE,
