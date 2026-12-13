@@ -21,15 +21,32 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 .phone-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(57.3638% 58.0298%,64.1534% 55.6488%,60.0966% 54.4085%,53.0423% 56.4918%,57.2751% 58.3274%)}
 .fullscreen-start{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:10000;padding:10px 13px;border:1px solid #8294a8;border-radius:9px;background:rgba(12,22,34,.9);color:#fff;font:600 12px Arial,sans-serif;box-shadow:0 2px 10px #0008;cursor:pointer;touch-action:manipulation}
 .fullscreen-start[hidden]{display:none}
+#pageFrame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#08090d;z-index:9000}
+#pageFrame.active{display:block}
 </style>
 </head>
 <body>
 <button id="fullscreenStart" class="fullscreen-start" type="button">⛶ Tam Ekran</button>
 
+<iframe id="pageFrame" title="Oyun ekranı" allow="autoplay; fullscreen"></iframe>
 <main class="room" aria-label="Oda">
-  <button class="hotspot book-hotspot" aria-label="Kitabı aç" onclick="location.href='kitap.html'"></button>
-  <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="location.href='telefon.html'"></button>
+  <button class="hotspot book-hotspot" aria-label="Kitabı aç" onclick="openGamePage('kitap.html')"></button>
+  <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="openGamePage('telefon.html')"></button>
 </main>
+<script>
+const gameFrame=document.getElementById("pageFrame");
+function openGamePage(page){
+  gameFrame.src=page;
+  gameFrame.classList.add("active");
+}
+window.addEventListener("message",event=>{
+  if(event.origin!==location.origin)return;
+  if(event.data==="boc-phone-close-page"){
+    gameFrame.classList.remove("active");
+    gameFrame.src="about:blank";
+  }
+});
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
