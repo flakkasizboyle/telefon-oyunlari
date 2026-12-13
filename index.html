@@ -41,10 +41,9 @@ function openGamePage(page){
 }
 window.closeGamePage = function(){
   gameFrame.classList.remove("active");
-  gameFrame.src="about:blank";
 };
 window.addEventListener("message",event=>{
-  if(event.origin!==location.origin || event.source!==gameFrame.contentWindow)return;
+  if(event.origin!==location.origin)return;
   if(event.data==="boc-phone-close-page"){
     window.closeGamePage();
   }
