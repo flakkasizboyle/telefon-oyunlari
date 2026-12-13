@@ -68,7 +68,11 @@ function openPhone(){
 }
 
 function closePhone(){
- window.location.href='index.html';
+ if(window.parent!==window){
+  window.parent.postMessage('boc-phone-close-page',window.location.origin);
+ }else{
+  window.location.href='index.html';
+ }
 }
 
 function phoneBack(){
