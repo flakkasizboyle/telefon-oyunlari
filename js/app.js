@@ -68,10 +68,7 @@ function openPhone(){
 }
 
 function closePhone(){
- stopSnake();
- puzzleStage=null;
- document.getElementById('phoneAppView').classList.remove('active');
- closeScreen('phoneScreen');
+ window.location.href='index.html';
 }
 
 function phoneBack(){
