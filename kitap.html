@@ -3,97 +3,104 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#08090d">
+<meta name="theme-color" content="#000000">
 <title>Kitap</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
-body{position:relative;display:flex;align-items:center;justify-content:center;perspective:1800px;touch-action:pan-y}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
 .close-button{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));width:42px;height:42px;border:1px solid #ffffff45;border-radius:50%;background:#ffffff25;color:#fff;font:24px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);z-index:50;cursor:pointer}
-.book{position:relative;width:min(88vw,520px, calc(82vh * 9 / 16));height:min(84vh,84dvh, calc(88vw * 16 / 9));aspect-ratio:9/16;max-width:calc(100vw - 34px);max-height:calc(100dvh - 100px);filter:drop-shadow(0 10px 22px #0008);transform-style:preserve-3d;touch-action:pan-y;user-select:none}
-.page-under,.page-current,.page-flip{position:absolute;inset:0;overflow:hidden;border-radius:3px 8px 8px 3px}
-.page-under img,.page-current img,.page-face img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
-.page-current{z-index:2}
-.page-under{z-index:1}
-.page-flip{z-index:4;display:none;transform-style:preserve-3d;transform-origin:left center;will-change:transform;overflow:visible}
-.page-flip.active{display:block}
-.page-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px 8px 8px 3px}
-.page-front{box-shadow:inset 7px 0 13px #49351c38}
-.page-back{transform:rotateY(180deg);box-shadow:inset -8px 0 14px #49351c45}
-.page-flip:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000 55%,#0002 100%);opacity:0;transition:opacity .15s}
-.page-flip.dragging:after{opacity:.65}
+.book{position:relative;width:min(94vw,calc(92dvh * 9 / 16));height:min(92dvh,calc(94vw * 16 / 9));max-width:calc(100vw - 18px);max-height:calc(100dvh - 30px);filter:drop-shadow(0 10px 22px #0009);overflow:visible;touch-action:none}
+.page{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,opacity,filter}
+.page img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.page.leaving{transition:transform .24s cubic-bezier(.4,0,.8,.3),opacity .24s ease;opacity:0}
+.page.appearing{opacity:0;filter:blur(12px);transition:opacity .10s linear,filter .10s linear}
+.page.appearing.ready{opacity:1;filter:blur(0)}
 .page-count{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#e8d9b8cc;font:12px Georgia,serif;letter-spacing:2px;pointer-events:none;text-shadow:0 1px 4px #000}
-.book:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;box-shadow:inset 0 0 12px #0000000c}
-@media(max-height:520px){.book{height:78dvh;width:calc(78dvh * 9 / 16)}}
 </style>
 </head>
 <body>
 <button class="close-button" aria-label="Odaya dön" onclick="if(window.parent!==window){if(typeof window.parent.closeGamePage==='function'){window.parent.closeGamePage()}else{window.parent.postMessage('boc-phone-close-page','*')}}else{location.href='index.html'}">×</button>
 <main class="book" id="book" aria-label="Kitap sayfaları">
- <div class="page-under"><img id="underImg" src="sayfa2.png" alt=""></div>
- <div class="page-current"><img id="currentImg" src="sayfa1.png" alt="Kitap sayfası"></div>
- <div class="page-flip" id="flipper">
-  <div class="page-face page-front"><img id="frontImg" src="sayfa1.png" alt=""></div>
-  <div class="page-face page-back"><img id="backImg" src="sayfa2.png" alt=""></div>
- </div>
+ <div class="page" id="page"><img id="pageImage" src="sayfa1.png" alt="Kitap sayfası"></div>
 </main>
 <div class="page-count" id="pageCount">1 / 3</div>
 <script>
 (()=>{
  const pages=['sayfa1.png','sayfa2.png','sayfa3.png'];
- const book=document.getElementById('book'), flip=document.getElementById('flipper');
- const current=document.getElementById('currentImg'), under=document.getElementById('underImg');
- const front=document.getElementById('frontImg'), back=document.getElementById('backImg');
- const count=document.getElementById('pageCount');
- let page=0, active=false, direction='next', startX=0, startY=0, progress=0, pointerId=null;
+ const book=document.getElementById('book'), pageEl=document.getElementById('page');
+ const img=document.getElementById('pageImage'), count=document.getElementById('pageCount');
+ let page=0, dragging=false, startX=0, startY=0, dx=0, pointerId=null, busy=false;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function refresh(){current.src=pages[page];under.src=pages[page+1]||pages[page-1]||pages[page];count.textContent=(page+1)+' / '+pages.length;}
- function prepare(dir){
-  direction=dir;active=true;progress=0;
-  front.src=pages[page];
-  back.src=pages[dir==='next'?page+1:page-1];
-  under.src=pages[dir==='next'?page+1:page-1];
-  flip.style.transformOrigin=dir==='next'?'left center':'right center';
-  flip.classList.add('active','dragging');
-  apply();
- }
- function apply(){flip.style.transform='rotateY('+(direction==='next'?-180*progress:180*(1-progress))+'deg)';}
- function finish(commit){
-  if(!active)return;
-  flip.classList.remove('dragging');
-  flip.style.transition='transform .52s cubic-bezier(.22,.72,.18,1)';
-  progress=commit?1:0;apply();
-  const done=()=>{
-   flip.style.transition='';flip.classList.remove('active');flip.style.transform='';
-   flip.removeEventListener('transitionend',done);
-   if(commit)page+=direction==='next'?1:-1;
-   refresh();active=false;
-  };
-  flip.addEventListener('transitionend',done);
- }
- book.addEventListener('pointerdown',e=>{
-  if(active)return;
-  const rect=book.getBoundingClientRect(),x=e.clientX-rect.left;
-  const dir=x>rect.width*.58?'next':x<rect.width*.42?'prev':null;
-  if(!dir||(dir==='next'&&page===pages.length-1)||(dir==='prev'&&page===0))return;
-  pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;prepare(dir);
+ function updateCount(){count.textContent=(page+1)+' / '+pages.length;}
+ function start(e){
+  if(busy||pointerId!==null)return;
+  pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;dx=0;dragging=true;
   book.setPointerCapture(pointerId);
- });
- book.addEventListener('pointermove',e=>{
-  if(!active||e.pointerId!==pointerId)return;
-  const dx=e.clientX-startX,dy=e.clientY-startY;
-  if(Math.abs(dy)>Math.abs(dx)*1.2){finish(false);pointerId=null;return;}
-  const width=book.getBoundingClientRect().width;
-  progress=clamp((direction==='next'?-dx:dx)/width,0,1);apply();
- });
- function release(e){
-  if(!active||e.pointerId!==pointerId)return;
-  const commit=progress>.22;
-  pointerId=null;finish(commit);
  }
- book.addEventListener('pointerup',release);
- book.addEventListener('pointercancel',e=>{if(active&&e.pointerId===pointerId){pointerId=null;finish(false)}});
- refresh();
+ function move(e){
+  if(!dragging||e.pointerId!==pointerId)return;
+  dx=e.clientX-startX;
+  const w=book.getBoundingClientRect().width;
+  const limited=clamp(dx,-w,w);
+  pageEl.style.transform='translateX('+limited+'px)';
+  pageEl.style.opacity=String(1-Math.min(.28,Math.abs(limited)/w*.28));
+ }
+ function settle(commit){
+  if(!dragging)return;
+  dragging=false;busy=true;
+  const dir=dx<0?'next':'prev';
+  const allowed=commit&&((dir==='next'&&page<pages.length-1)||(dir==='prev'&&page>0));
+  pageEl.style.transition='transform .24s cubic-bezier(.4,0,.8,.3),opacity .24s ease';
+  if(allowed){
+   const w=book.getBoundingClientRect().width;
+   pageEl.style.transform='translateX('+(dir==='next'?-w*1.12:w*1.12)+'px)';
+   pageEl.style.opacity='0';
+   const afterExit=()=>{
+    pageEl.removeEventListener('transitionend',afterExit);
+    page+=dir==='next'?1:-1;
+    updateCount();
+    pageEl.style.transition='none';
+    pageEl.style.transform='translateX(0)';
+    pageEl.style.opacity='0';
+    img.src=pages[page];
+    pageEl.classList.remove('leaving','appearing','ready');
+    busy=false;
+    setTimeout(()=>{
+     pageEl.classList.add('appearing');
+     requestAnimationFrame(()=>requestAnimationFrame(()=>pageEl.classList.add('ready')));
+     setTimeout(()=>{
+      pageEl.classList.remove('appearing','ready');
+      pageEl.style.transition='';
+      pageEl.style.opacity='';
+      busy=false;
+     },120);
+    },100);
+   };
+   pageEl.addEventListener('transitionend',afterExit,{once:true});
+  }else{
+   pageEl.style.transform='translateX(0)';
+   pageEl.style.opacity='1';
+   const reset=()=>{
+    pageEl.removeEventListener('transitionend',reset);
+    pageEl.style.transition='';pageEl.style.opacity='';busy=false;
+   };
+   pageEl.addEventListener('transitionend',reset,{once:true});
+  }
+ }
+ book.addEventListener('pointerdown',start);
+ book.addEventListener('pointermove',move);
+ book.addEventListener('pointerup',e=>{
+  if(e.pointerId!==pointerId)return;
+  const distance=Math.abs(dx), direction=dx<0?'next':'prev';
+  const allowed=(direction==='next'&&page<pages.length-1)||(direction==='prev'&&page>0);
+  pointerId=null;settle(distance>Math.max(42,book.clientWidth*.16)&&allowed);
+ });
+ book.addEventListener('pointercancel',e=>{
+  if(e.pointerId!==pointerId)return;
+  pointerId=null;settle(false);
+ });
+ updateCount();
 })();
 </script>
 </body>
