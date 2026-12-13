@@ -19,9 +19,13 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 .hotspot:focus-visible{outline:2px solid #ffffffaa;outline-offset:2px}
 .book-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(6.6574% 57.2857%,21.3849% 55.9464%,18.9153% 52.1763%,3.7474% 53.1682%,6.1283% 57.3348%)}
 .phone-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(57.3638% 58.0298%,64.1534% 55.6488%,60.0966% 54.4085%,53.0423% 56.4918%,57.2751% 58.3274%)}
+.fullscreen-start{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:10000;padding:10px 13px;border:1px solid #8294a8;border-radius:9px;background:rgba(12,22,34,.9);color:#fff;font:600 12px Arial,sans-serif;box-shadow:0 2px 10px #0008;cursor:pointer;touch-action:manipulation}
+.fullscreen-start[hidden]{display:none}
 </style>
 </head>
 <body>
+<button id="fullscreenStart" class="fullscreen-start" type="button">⛶ Tam Ekran</button>
+
 <main class="room" aria-label="Oda">
   <button class="hotspot book-hotspot" aria-label="Kitabı aç" onclick="location.href='kitap.html'"></button>
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="location.href='telefon.html'"></button>
@@ -32,6 +36,37 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/telefon-oyunlari/service-worker.js", { scope: "/telefon-oyunlari/" }).catch(err => console.error("Service worker kaydı başarısız:", err));
   });
 }
+</script>
+<script>
+(() => {
+  const button = document.getElementById("fullscreenStart");
+  const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const refresh = () => { if (button) button.hidden = isFullscreen(); };
+  async function enterFullscreen() {
+    try {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        try { await el.requestFullscreen({ navigationUI: "hide" }); }
+        catch (_) { await el.requestFullscreen(); }
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (_) {}
+    refresh();
+  }
+  if (button) button.addEventListener("click", () => {
+    try { sessionStorage.setItem("bocPhoneFullscreen", "1"); } catch (_) {}
+    enterFullscreen();
+  });
+  document.addEventListener("fullscreenchange", refresh);
+  document.addEventListener("webkitfullscreenchange", refresh);
+  refresh();
+  try {
+    if (sessionStorage.getItem("bocPhoneFullscreen") === "1" && !isFullscreen()) {
+      enterFullscreen();
+    }
+  } catch (_) {}
+})();
 </script>
 </body>
 </html>
