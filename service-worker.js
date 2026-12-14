@@ -1,4 +1,4 @@
-const CACHE_NAME = "boc-phone-v10";
+const CACHE_NAME = "boc-phone-v11";
 const BASE = "/telefon-oyunlari/";
 const CORE_FILES = [
   BASE,
@@ -7,6 +7,7 @@ const CORE_FILES = [
   BASE + "kitap.html",
   BASE + "manifest.json",
   BASE + "oda.jpeg",
+  BASE + "telefonarkaplan.jpeg",
   BASE + "sayfa1.png",
   BASE + "sayfa2.png",
   BASE + "sayfa3.png",
