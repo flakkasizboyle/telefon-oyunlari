@@ -1,35 +1,756 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#08090d">
-<title>Akvaryum</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mini Akvaryum</title>
+
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08090d}
-body{font-family:Arial,sans-serif}
-.landscape-stage{position:fixed;inset:0;width:100vw;height:100vh;background:#08090d}
-.close-button{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:42px;height:42px;border:1px solid #647080;border-radius:50%;background:#151b24;color:#e8edf5;font-size:25px;line-height:1;cursor:pointer}
-@media (orientation:portrait){
- .landscape-stage{width:100vh;height:100vw;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#142a32;
+ font-family:monospace;
 }
+
+#game{
+ position:fixed;
+ inset:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#142a32;
+ overflow:hidden;
+}
+
+#tank{
+ position:relative;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#244c5b;
+}
+
+#tankImage{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:fill;
+ image-rendering:pixelated;
+}
+
+
+
+
+#fish2,#fish3,#fish4{
+ position:absolute;
+ width:4.2%;
+ aspect-ratio:373 / 640;
+ height:auto;
+ left:20%;
+ top:34%;
+ z-index:3;
+ pointer-events:none;
+ transform-origin:center center;
+}
+
+/* Balık boyutları akvaryumda birbirlerine göre ölçeklenir. */
+#fish2,#fish3,#fish4{aspect-ratio:1 / 1;}
+#fish2{width:3%;}
+#fish3{width:5.8%;}
+#fish4{
+ width:5.2%;
+ left:77%;
+ top:48%;
+}
+
+#fish2Sprite,#fish3Sprite,#fish4Sprite{
+ width:100%;
+ height:100%;
+ position:relative;
+ overflow:visible;
+ background-repeat:no-repeat;
+ background-position:0% 50%;
+ background-size:400% 100%;
+ image-rendering:pixelated;
+ opacity:1;
+ filter:saturate(.82) hue-rotate(7deg) brightness(.91) contrast(.96);
+}
+
+/* Balığın yalnızca siluetine uygulanan su altı ışık kırılması */
+
+/* Soytarı balığına da Japon balığındaki su altı ışık kırılması uygulanır. */
+#fish2Sprite::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:
+  linear-gradient(118deg,transparent 12%,rgba(190,246,235,.28) 25%,transparent 38%),
+  repeating-linear-gradient(155deg,transparent 0 9px,rgba(133,224,219,.16) 10px 12px,transparent 13px 21px),
+  radial-gradient(ellipse at 65% 30%,rgba(105,215,220,.22),transparent 58%);
+ background-size:190% 190%,220% 220%,160% 160%;
+ mix-blend-mode:screen;
+ opacity:.48;
+ animation:underwaterCaustics 5.5s ease-in-out infinite alternate;
+ -webkit-mask-image:var(--clown-mask);
+ mask-image:var(--clown-mask);
+ -webkit-mask-size:500% 100%;
+ mask-size:500% 100%;
+ -webkit-mask-position:var(--clown-frame-pos,0%) 0%;
+ mask-position:var(--clown-frame-pos,0%) 0%;
+ -webkit-mask-repeat:no-repeat;
+ mask-repeat:no-repeat;
+}
+
+/* Aynı su altı ışık kırılması yeni iki balığa da uygulanır. */
+#fish3Sprite::after,#fish4Sprite::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(118deg,transparent 12%,rgba(190,246,235,.28) 25%,transparent 38%),repeating-linear-gradient(155deg,transparent 0 9px,rgba(133,224,219,.16) 10px 12px,transparent 13px 21px),radial-gradient(ellipse at 65% 30%,rgba(105,215,220,.22),transparent 58%);
+ background-size:190% 190%,220% 220%,160% 160%;mix-blend-mode:screen;opacity:.48;
+ animation:underwaterCaustics 5.5s ease-in-out infinite alternate;
+ -webkit-mask-image:var(--fish-mask);mask-image:var(--fish-mask);
+ -webkit-mask-size:500% 100%;mask-size:500% 100%;
+ -webkit-mask-position:var(--fish-frame-pos,0%) 50%;mask-position:var(--fish-frame-pos,0%) 50%;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+
+@keyframes underwaterCaustics{
+ 0%{background-position:0% 0%,20% 10%,80% 20%;opacity:.30}
+ 100%{background-position:100% 100%,90% 85%,10% 75%;opacity:.58}
+}
+
+/* Toz yem taneleri JavaScript tarafından 1–3 piksel boyutlarında oluşturulur. */
+
+#waterTint{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ z-index:4;
+ background:rgba(35,130,155,.055);
+}
+
+#message{
+ position:absolute;
+ bottom:58px;
+ left:10px;
+ right:10px;
+ color:white;
+ text-align:center;
+ font-size:12px;
+ text-shadow:1px 2px 4px #000;
+ z-index:8;
+ pointer-events:none;
+}
+
+#controls{
+ position:absolute;
+ top:10px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:space-between;
+ z-index:10;
+ pointer-events:none;
+}
+
+#controls button{
+ pointer-events:auto;
+ padding:10px 13px;
+ border:1px solid #ffffff55;
+ border-radius:7px;
+ background:#173744dd;
+ color:white;
+ font-family:monospace;
+ font-size:12px;
+}
+#feedButton{
+ position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+ z-index:11;padding:11px 25px;border:1px solid #d9e9d9aa;border-radius:20px;
+ background:#173f49ee;color:#fff;font-family:monospace;font-size:13px;
+ font-weight:bold;letter-spacing:1px;box-shadow:0 2px 9px #0007;cursor:pointer;
+}
+#feedButton:active{transform:translateX(-50%) scale(.96)}
+
+@media (orientation:portrait){
+ #game{
+  width:100dvh;
+  height:100vw;
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  transform:translate(-50%,-50%) rotate(90deg);
+ }
+}
+
 </style>
 </head>
+
 <body>
-<main class="landscape-stage" aria-label="Akvaryum uygulaması">
-  <button class="close-button" type="button" aria-label="Kapat" onclick="closeAquarium()">×</button>
-</main>
+
+
+
+<div id="game">
+
+ <div id="controls">
+  <button onclick="location.reload()">YENİLE</button>
+  <button onclick="enterFullscreen()">TAM EKRAN</button>
+  <button onclick="closeAquarium()">KAPAT</button>
+ </div>
+
+ <div id="tank">
+
+  <img id="tankImage" alt="Akvaryum">
+<div id="fish2">
+   <div id="fish2Sprite"></div>
+  </div>
+
+  <div id="fish3">
+   <div id="fish3Sprite"></div>
+  </div>
+
+  <div id="fish4">
+   <div id="fish4Sprite"></div>
+  </div>
+
+  <div id="waterTint"></div>
+
+  <div id="message">Küçük akvaryumuna hoş geldin!</div>
+  <button id="feedButton" type="button">YEM AT</button>
+
+ </div>
+</div>
+
 <script>
-function closeAquarium(){
-  if(window.parent!==window && typeof window.parent.closeGamePage==="function"){
-    window.parent.closeGamePage();
-  }else if(window.parent!==window){
-    window.parent.postMessage("boc-phone-close-page","*");
-  }else{
-    window.location.href="index.html";
+const images={
+ tank:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/akvaryum.png",
+ clownfish:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/yenisoytari.png",
+ moorish:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/moorish.png",
+ dory:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/dory.png"
+};
+const FRAME_INTERVAL=120;
+
+const tankImage=document.getElementById("tankImage");
+const fish2=document.getElementById("fish2");
+const fish2Sprite=document.getElementById("fish2Sprite");
+const fish3=document.getElementById("fish3");
+const fish3Sprite=document.getElementById("fish3Sprite");
+const fish4=document.getElementById("fish4");
+const fish4Sprite=document.getElementById("fish4Sprite");
+const message=document.getElementById("message");
+
+
+
+/* ANİMASYONLU AKVARYUM GIF'İ */
+tankImage.onload=()=>{
+ message.textContent="Balığın yüzmesini izle!";
+};
+tankImage.onerror=()=>{
+ tankImage.onerror=null;
+ tankImage.src=images.tank;
+ message.textContent="Animasyon yüklenemedi; sabit akvaryum görseli gösteriliyor.";
+};
+
+tankImage.src="https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/aquarium_animation.gif";
+
+/* BALIKLARIN ORTAK SINIRLAR İÇİNDE BAĞIMSIZ HAREKETİ */
+const aquariumBoundary=[
+ {x:3.1818,y:27.2976},
+ {x:95.4982,y:28.1254},
+ {x:95.1872,y:79.8587},
+ {x:3.7255,y:78.4793},
+ {x:3.1047,y:28.2635}
+];
+
+function pointInsidePolygon(px,py){
+ let inside=false;
+ for(let i=0,j=aquariumBoundary.length-1;i<aquariumBoundary.length;j=i++){
+  const a=aquariumBoundary[i],b=aquariumBoundary[j];
+  const crosses=((a.y>py)!==(b.y>py)) &&
+   (px<(b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x);
+  if(crosses) inside=!inside;
+ }
+ return inside;
+}
+
+/* YENİ YEM SİSTEMİ: tek düğmeyle akvaryuma toz yem yağar. */
+const foodPellets=[];
+const tankElement=document.getElementById("tank");
+const feedButton=document.getElementById("feedButton");
+let lastFoodUpdate=0;
+let feedingSession=false;
+let satiatedFishCount=0;
+const MAX_FOOD_PER_FISH=5;
+const FOOD_IGNORE_BELOW=70;
+
+function scatterFood(){
+ feedingSession=true;
+ const count=10+Math.floor(Math.random()*6);
+ for(let i=0;i<count;i++){
+  const el=document.createElement("div");
+  el.className="food-pellet";
+  const size=5.9+Math.random()*1.3;
+  el.style.cssText="position:absolute;z-index:5;pointer-events:none;width:"+size.toFixed(1)+"px;height:"+size.toFixed(1)+"px;border-radius:50%;background:#f5e6b9;box-shadow:0 0 2px #fff8;";
+  tankElement.appendChild(el);
+  const x=4+Math.random()*92;
+  const y=28+Math.random()*3;
+  foodPellets.push({el,x,baseX:x,y,phase:Math.random()*Math.PI*2,born:performance.now(),speed:2.2+Math.random()*1.2,drift:.12+Math.random()*.2,state:"falling"});
+ }
+ message.textContent="Yemler akvaryuma dağıldı!";
+ feedButton.textContent="YEM ATILDI";
+}
+feedButton.addEventListener("click",scatterFood);
+
+function updateFood(time){
+ const dt=lastFoodUpdate?Math.min((time-lastFoodUpdate)/1000,.05):0;
+ lastFoodUpdate=time;
+ for(let i=foodPellets.length-1;i>=0;i--){
+  const pellet=foodPellets[i];
+  if(pellet.state!=="falling"){pellet.el.remove();foodPellets.splice(i,1);continue;}
+  pellet.y+=pellet.speed*dt;
+  pellet.x=pellet.baseX+Math.sin((time-pellet.born)/430+pellet.phase)*pellet.drift;
+  const fade=Math.max(0,1-(pellet.y-29)/48);
+  pellet.el.style.left=pellet.x+"%";
+  pellet.el.style.top=pellet.y+"%";
+  pellet.el.style.opacity=fade.toFixed(2);
+  if(pellet.y>=78||fade<=0.02){pellet.el.remove();foodPellets.splice(i,1);}
+ }
+ if(feedingSession&&foodPellets.length===0){
+  feedingSession=false;
+  message.textContent="Yemler bitti. Balıklar yüzmeye devam ediyor.";
+  feedButton.textContent="YEM AT";
+ }
+}
+
+function createFishController(fishElement,spriteElement,startX,startY,frameCount=4,animateFrames=true){
+ let centerX=startX,centerY=startY,vx=0,vy=0;
+ let targetX=startX,targetY=startY,nextTargetTime=0,lastMoveTime=0;
+ let frame=0,lastFrame=0;
+ let currentAngle=0;
+ const isMoorishFish=spriteElement===fish3Sprite;
+ const moorishSequence=[0,1,2,3];
+ let moorishSequenceIndex=0;
+ let moorishWindow=-1,moorishEvents=[],moorishEventIndex=0,moorishPending=0;
+ let moorishSpecialPhase=0;
+
+ function scheduleMoorishEvents(time){
+  const windowIndex=Math.floor(time/10000);
+  if(windowIndex===moorishWindow)return;
+  moorishWindow=windowIndex;
+  moorishEvents=[
+   500+Math.random()*9000,
+   500+Math.random()*9000
+  ].sort((a,b)=>a-b).map(offset=>windowIndex*10000+offset);
+  moorishEventIndex=0;
+ }
+
+ function updateMoorishEvents(time){
+  scheduleMoorishEvents(time);
+  while(moorishEventIndex<moorishEvents.length && time>=moorishEvents[moorishEventIndex]){
+   moorishPending++;
+   moorishEventIndex++;
   }
+ }
+
+ /* Soytarı balığında ilk 4 kare normal döngüde oynar.
+    5. (ağız açık) kare, her 10 saniyelik aralıkta rastgele 1 veya 2 kez gösterilir. */
+ const isClownfish=spriteElement===fish2Sprite;
+ let mouthWindow=-1,mouthEvents=[];
+ const mouthFrameDuration=360;
+
+ function scheduleMouthEvents(time){
+  const windowIndex=Math.floor(time/10000);
+  if(windowIndex===mouthWindow)return;
+  mouthWindow=windowIndex;
+  const eventCount=1+Math.floor(Math.random()*2);
+  mouthEvents=[];
+  for(let i=0;i<eventCount;i++){
+   mouthEvents.push(1000+Math.random()*8000);
+  }
+  mouthEvents.sort((a,b)=>a-b);
+  mouthEvents=mouthEvents.map(offset=>windowIndex*10000+offset);
+ }
+
+ function isMouthFrameActive(time){
+  if(!isClownfish)return false;
+  scheduleMouthEvents(time);
+  return mouthEvents.some(eventTime=>
+   time>=eventTime && time<eventTime+mouthFrameDuration
+  );
+ }
+
+ function fitsAt(cx,cy,rect,halfW,halfH){
+  return pointInsidePolygon(cx-halfW,cy-halfH) &&
+         pointInsidePolygon(cx+halfW,cy-halfH) &&
+         pointInsidePolygon(cx-halfW,cy+halfH) &&
+         pointInsidePolygon(cx+halfW,cy+halfH);
+ }
+
+ let currentTankRect=null,currentHalfW=0,currentHalfH=0;
+ let measuredTankWidth=0,measuredTankHeight=0;
+ const FOOD_ATTRACTION_RADIUS=40;
+
+ /* Boyutları yalnızca akvaryum yeniden boyutlandığında ölç; her karede layout okuma yapma. */
+ fishElement.style.left="0";
+ fishElement.style.top="0";
+ function placeFish(rect,yOffsetPx=0){
+  const xPx=(centerX-currentHalfW)/100*rect.width;
+  const yPx=(centerY-currentHalfH)/100*rect.height+yOffsetPx;
+  const facing=vx< -0.08?"-1":"1";
+  fishElement.style.transform="translate3d("+xPx.toFixed(2)+"px,"+yPx.toFixed(2)+"px,0) scaleX("+facing+")";
+ }
+ let targetFood=null,chasingFood=false,lastSeenFoodCount=0,nextFoodScanTime=0;
+ const ignoredFood=new Set();
+ let progressX=startX,progressY=startY,progressCheckTime=0;
+ let lungeUntil=0,lungeDirectionX=0,lungeDirectionY=0;
+ let fishFoodEaten=0;
+ let hasBecomeSatiated=false;
+ const isSatiated=()=>fishFoodEaten>=MAX_FOOD_PER_FISH;
+ function chooseTarget(time){
+  if(feedingSession && !isSatiated()){
+   const available=foodPellets.filter(p=>p.state==="falling" && p.y<FOOD_IGNORE_BELOW && !ignoredFood.has(p));
+   if(available.length){
+    targetFood=available.reduce((nearest,pellet)=>{
+     const d=Math.hypot(pellet.x-centerX,pellet.y-centerY);
+     const nearestDistance=Math.hypot(nearest.x-centerX,nearest.y-centerY);
+     return d<nearestDistance?pellet:nearest;
+    });
+    targetX=targetFood.x;targetY=targetFood.y;chasingFood=true;nextTargetTime=time+120;return;
+   }
+  }
+  targetFood=null;chasingFood=false;
+  let best=null,bestDistance=0;
+  for(let attempt=0;attempt<1200;attempt++){
+   const px=3.5+Math.random()*93,py=28+Math.random()*52;
+   if(!fitsAt(px,py,currentTankRect,currentHalfW,currentHalfH))continue;
+   const d=Math.hypot(px-centerX,py-centerY);
+   if(d>bestDistance){bestDistance=d;best={x:px,y:py};}
+   if(d>=27)break;
+  }
+  if(best&&bestDistance>=18){
+   targetX=best.x;targetY=best.y;
+   const distance=Math.hypot(targetX-centerX,targetY-centerY);
+   nextTargetTime=time+(distance/1.8)*1000+1200+Math.random()*1200;
+  }else if(best){
+   targetX=best.x;targetY=best.y;
+   const distance=Math.hypot(targetX-centerX,targetY-centerY);
+   nextTargetTime=time+(distance/1.8)*1000+1500;
+  }else{targetX=centerX;targetY=centerY;nextTargetTime=time+1500;}
+ }
+
+ function update(time,rect){
+  if(rect.width!==measuredTankWidth || rect.height!==measuredTankHeight){
+   measuredTankWidth=rect.width;measuredTankHeight=rect.height;
+   currentHalfW=(fishElement.offsetWidth/rect.width)*50;
+   currentHalfH=(fishElement.offsetHeight/rect.height)*50;
+  }
+  const halfW=currentHalfW,halfH=currentHalfH;
+  currentTankRect=rect;
+  if(isClownfish)scheduleMouthEvents(time);
+  if(isMoorishFish)updateMoorishEvents(time);
+  if(animateFrames && time-lastFrame>=FRAME_INTERVAL){
+   if(isClownfish){
+    /* Ağız açık 5. kare yalnızca rastgele tetiklenen kısa anlarda oynar.
+       Diğer zamanlarda ilk 4 kare kesintisiz döngü yapar. */
+    frame=isMouthFrameActive(time)?4:(frame+1)%4;
+    spriteElement.style.backgroundPosition=(frame*25)+"% 0%";
+    spriteElement.style.setProperty("--clown-frame-pos",(frame*25)+"%");
+   }else{
+    if(isMoorishFish){
+     if(moorishSpecialPhase===1){
+      frame=4;
+      moorishSpecialPhase=2;
+     }else if(moorishSpecialPhase===2){
+      frame=3;
+      moorishSpecialPhase=0;
+     }else{
+      frame=moorishSequence[moorishSequenceIndex];
+      moorishSequenceIndex=(moorishSequenceIndex+1)%moorishSequence.length;
+      if(frame===3 && moorishPending>0){
+       moorishPending--;
+       moorishSpecialPhase=1;
+      }
+     }
+    }else{
+     frame=(frame+1)%frameCount;
+    }
+    const pos=frame*100/(frameCount-1);
+    spriteElement.style.backgroundPosition=pos+"% 50%";
+    spriteElement.style.setProperty("--frame-pos",pos+"%");
+   }
+   lastFrame=time;
+  }
+  if(!lastMoveTime){lastMoveTime=time;chooseTarget(time);}
+  const delta=Math.min((time-lastMoveTime)/1000,0.05);
+  lastMoveTime=time;
+  if(feedingSession&&!isSatiated()&&
+     (!targetFood||!foodPellets.includes(targetFood)||targetFood.state!=="falling"||targetFood.y>=FOOD_IGNORE_BELOW)){
+   chooseTarget(time);
+  }
+  /* Takip edilen yem her animasyon karesinde yeniden okunur.
+     Böylece balık, düşen yemin arkasından eski bir hedefe değil,
+     yemin o anki konumuna kesintisiz yönelir. */
+  if(feedingSession && !isSatiated() && targetFood && foodPellets.includes(targetFood) && targetFood.state==="falling" && targetFood.y<FOOD_IGNORE_BELOW){
+   targetX=targetFood.x;
+   targetY=targetFood.y;
+   chasingFood=true;
+  }
+
+  if(foodPellets.length!==lastSeenFoodCount || time>=nextTargetTime || Math.hypot(targetX-centerX,targetY-centerY)<1.2){
+   lastSeenFoodCount=foodPellets.length;
+   chooseTarget(time);
+  }
+
+  /* Yem tanesine ulaşınca tüket, kısa ileri hamle yap ve yenisini seç. */
+  for(let i=foodPellets.length-1;i>=0;i--){
+   const pellet=foodPellets[i];
+   if(feedingSession&&!isSatiated()&&pellet.state==="falling"&&pellet.y<FOOD_IGNORE_BELOW&&
+      Math.hypot(pellet.x-centerX,pellet.y-centerY)<2.35){
+    const dirX=pellet.x-centerX,dirY=pellet.y-centerY;
+    const len=Math.hypot(dirX,dirY)||1;
+    lungeDirectionX=dirX/len;lungeDirectionY=dirY/len;
+    lungeUntil=time+170;
+    pellet.state="eaten";pellet.el.remove();foodPellets.splice(i,1);
+    fishFoodEaten++;targetFood=null;chasingFood=false;
+    if(isSatiated()){
+     if(!hasBecomeSatiated){hasBecomeSatiated=true;satiatedFishCount++;}
+     message.textContent="Bir balık doydu! ("+fishFoodEaten+"/"+MAX_FOOD_PER_FISH+")";
+     if(satiatedFishCount>=3){feedingSession=false;message.textContent="Bütün balıklar karınlarını doyurdu! Artık yemlere tepki vermeyecekler.";}
+    }else{chooseTarget(time);}
+    break;
+   }
+  }
+  /* Titreme yerine yemi yakaladıktan sonra birkaç piksel ileri atılır. */
+  if(time<lungeUntil){
+   const oldX=centerX,oldY=centerY;
+   centerX+=lungeDirectionX*5*delta;centerY+=lungeDirectionY*5*delta;
+   if(!fitsAt(centerX,centerY,rect,halfW,halfH)){centerX=oldX;centerY=oldY;}
+   placeFish(rect);
+   const lungeAngle=Math.max(-70,Math.min(70,Math.atan2(lungeDirectionY,lungeDirectionX)*180/Math.PI));
+   currentAngle+=(lungeAngle-currentAngle)*Math.min(1,delta*16);
+   spriteElement.style.transform="rotate("+currentAngle.toFixed(2)+"deg)";
+   return;
+  }
+  const dx=targetX-centerX,dy=targetY-centerY;
+  const distance=Math.hypot(dx,dy)||1;
+  /* Yem takibinde balık hedefin anlık konumunu kesintisiz izler.
+     Yaklaşırken de tamamen durmaz; yakın mesafede kontrollü biçimde yavaşlar. */
+  const speed=chasingFood?Math.max(2.5,Math.min(7.0,distance*2.2)):1.8;
+  const desiredVX=(dx/distance)*speed,desiredVY=(dy/distance)*speed;
+  /* Takipte yüksek tepki: yem yön değiştirince balık da gecikmeden kavis alır. */
+  const steering=Math.min(1,delta*(chasingFood?8.0:0.65));
+  vx+=(desiredVX-vx)*steering;vy+=(desiredVY-vy)*steering;
+  const oldX=centerX,oldY=centerY;
+  centerX+=vx*delta;centerY+=vy*delta;
+  if(!fitsAt(centerX,centerY,rect,halfW,halfH)){
+   centerX=oldX;centerY=oldY;vx=0;vy=0;
+   chooseTarget(time);
+  }
+  placeFish(rect);
+  /* Balığın burnu gerçek hareket yönüne döner.
+     Dikey harekette tamamen dikleşmesini önlemek için açı ±70° ile sınırlıdır.
+     Açı yumuşakça takip edilir; sağ-sol dönüşü de kapsayıcıda geçişlidir. */
+  const desiredAngle=Math.max(-70,Math.min(70,Math.atan2(vy,Math.max(Math.abs(vx),0.0001))*180/Math.PI));
+  const angleBlend=Math.min(1,delta*(chasingFood?16:2.8));
+  currentAngle+=(desiredAngle-currentAngle)*angleBlend;
+  spriteElement.style.transform="rotate("+currentAngle.toFixed(2)+"deg)";
+ }
+ return update;
+}
+
+const fishControllers=[
+ createFishController(fish2,fish2Sprite,68,58,5),
+ createFishController(fish3,fish3Sprite,48,65,5)
+];
+/* Dory de diğer balıklar gibi akvaryum sınırları içinde yüzer.
+   Kare animasyonu kendi zamanlayıcısında kalır. */
+fishControllers.push(createFishController(fish4,fish4Sprite,77,48,5,false));
+
+/* Dört balığın konum ve yön hesapları tek ortak kare döngüsünde yürütülür. */
+let cachedTankRect=tankElement.getBoundingClientRect();
+function refreshTankRect(){
+ cachedTankRect=tankElement.getBoundingClientRect();
+}
+window.addEventListener("resize",refreshTankRect,{passive:true});
+window.addEventListener("orientationchange",refreshTankRect,{passive:true});
+
+/* Balıkların konumu her karede left/top yerine GPU dostu transform ile taşınır. */
+function animateAllFish(time){
+ updateFood(time);
+ fishControllers.forEach(update=>update(time,cachedTankRect));
+ requestAnimationFrame(animateAllFish);
+}
+requestAnimationFrame(animateAllFish);
+
+/* İKİNCİ BALIK: SOYTARI BALIĞI */
+const clownfishImage=new Image();
+clownfishImage.onload=()=>{
+ /* Kullanıcının verdiği kesin kırpma koordinatları:
+    Kaynak: 1493x640. Her kare: 265x265.
+    Beş kare aynı boyutta tek bir şerit halinde birleştirilir. */
+ const crops=[
+  {x:34,y:190,w:265,h:265},
+  {x:325,y:190,w:265,h:265},
+  {x:617,y:190,w:265,h:265},
+  {x:903,y:190,w:265,h:265},
+  {x:1197,y:190,w:265,h:265}
+ ];
+ const frameSize=265;
+ const sheet=document.createElement("canvas");
+ sheet.width=frameSize*5;
+ sheet.height=frameSize;
+ const ctx=sheet.getContext("2d");
+ ctx.clearRect(0,0,sheet.width,sheet.height);
+ ctx.imageSmoothingEnabled=false;
+ crops.forEach((crop,i)=>{
+  ctx.drawImage(clownfishImage,crop.x,crop.y,crop.w,crop.h,i*frameSize,0,frameSize,frameSize);
+ });
+ fish2.style.width="3%";
+  fish2.style.aspectRatio="1 / 1";
+ const sheetUrl=sheet.toDataURL("image/png");
+ fish2Sprite.style.backgroundImage='url("'+sheetUrl+'")';
+ fish2Sprite.style.setProperty("--clown-mask",'url("'+sheetUrl+'")');
+ fish2Sprite.style.setProperty("--clown-frame-pos","0%");
+ fish2Sprite.style.backgroundSize="500% 100%";
+ fish2Sprite.style.backgroundRepeat="no-repeat";
+ fish2Sprite.style.backgroundPosition="0% 0%";
+ message.textContent="Soytarı balığı: koordinatlarla kesilmiş 5 kare yüklendi!";
+};
+clownfishImage.onerror=()=>{
+ message.textContent="Soytarı balığı görseli yüklenemedi.";
+};
+clownfishImage.src=images.clownfish;
+
+/* MOORISH IDOL: HAZIR 5 KARELİK SPRITESHEET */
+const moorishImage=new Image();
+moorishImage.onload=()=>{
+ /* moorish.png beş eşit kareden oluşan, önceden hizalanmış spritesheet.
+    Yeniden kırpma veya kareleri yeniden ölçekleme yapılmaz. */
+ const frameWidth=moorishImage.naturalWidth/5;
+ const frameHeight=moorishImage.naturalHeight;
+ fish3.style.width="5.8%";
+ fish3.style.aspectRatio=frameWidth+" / "+frameHeight;
+ fish3Sprite.style.backgroundImage='url("'+images.moorish+'")';
+ fish3Sprite.style.setProperty("--fish-mask",'url("'+images.moorish+'")');
+ fish3Sprite.style.backgroundSize="500% 100%";
+ fish3Sprite.style.backgroundRepeat="no-repeat";
+ fish3Sprite.style.backgroundPosition="0% 50%";
+ message.textContent="Moorish Idol balığının yeni 5 karelik animasyonu yüklendi!";
+};
+moorishImage.onerror=()=>{
+ message.textContent="Moorish Idol görseli yüklenemedi. moorish.png dosyasını kontrol et.";
+};
+moorishImage.src=images.moorish;
+
+/* DORY / MAVİ CERRAH BALIĞI: HAZIR 5 KARELİK SPRITESHEET */
+const doryImage=new Image();
+doryImage.onload=()=>{
+ /* dory.png zaten kesilmiş ve hizalanmış 5 karelik spritesheet.
+    Tekrar kırpma yapılmaz; beş eşit hücre doğrudan oynatılır. */
+ const frameWidth=doryImage.naturalWidth/5;
+ const frameHeight=doryImage.naturalHeight;
+ fish4.style.width="5.2%";
+ fish4.style.aspectRatio=frameWidth+" / "+frameHeight;
+ fish4Sprite.style.backgroundImage='url("'+images.dory+'")';
+ fish4Sprite.style.setProperty("--fish-mask",'url("'+images.dory+'")');
+ fish4Sprite.style.backgroundSize="500% 100%";
+ fish4Sprite.style.backgroundRepeat="no-repeat";
+ fish4Sprite.style.backgroundPosition="0% 50%";
+ message.textContent="Dory'nin yeni 5 karelik animasyonu yüklendi!";
+ startDoryAnimation();
+};
+doryImage.onerror=()=>{
+ message.textContent="Dory görseli yüklenemedi. dory.png dosyasını kontrol et.";
+};
+doryImage.src=images.dory;
+
+/* Dory'nin yüzgeç ve ağız animasyonu. Konum hareketi ortak balık kontrolcüsündedir. */
+function startDoryAnimation(){
+ const sequence=[0,1,2,3];
+ let sequenceIndex=0;
+ let frame=0;
+ let lastFrameTime=0;
+ let windowIndex=-1;
+ let specialEvents=[];
+ let eventIndex=0;
+ let pending=0;
+ let specialPhase=0;
+
+ function scheduleEvents(time){
+  const currentWindow=Math.floor(time/10000);
+  if(currentWindow===windowIndex)return;
+  windowIndex=currentWindow;
+  specialEvents=[
+   700+Math.random()*8600,
+   700+Math.random()*8600
+  ].sort((a,b)=>a-b).map(offset=>currentWindow*10000+offset);
+  eventIndex=0;
+ }
+
+ function animate(time){
+  scheduleEvents(time);
+  while(eventIndex<specialEvents.length && time>=specialEvents[eventIndex]){
+   pending++;
+   eventIndex++;
+  }
+
+  if(time-lastFrameTime>=FRAME_INTERVAL){
+   if(specialPhase===1){
+    frame=4;
+    specialPhase=2;
+   }else if(specialPhase===2){
+    frame=3;
+    specialPhase=0;
+   }else{
+    frame=sequence[sequenceIndex];
+    sequenceIndex=(sequenceIndex+1)%sequence.length;
+    if(frame===3 && pending>0){
+     pending--;
+     specialPhase=1;
+    }
+   }
+   fish4Sprite.style.backgroundPosition=(frame*25)+"% 50%";
+   fish4Sprite.style.setProperty("--fish-frame-pos",(frame*25)+"%");
+   lastFrameTime=time;
+  }
+  requestAnimationFrame(animate);
+ }
+ requestAnimationFrame(animate);
+}
+
+/* TAM EKRAN VE YATAY MOD */
+
+async function enterFullscreen(){
+
+ try{
+  if(!document.fullscreenElement){
+   await document.documentElement.requestFullscreen();
+  }
+
+  if(screen.orientation && screen.orientation.lock){
+   await screen.orientation.lock("landscape");
+  }
+
+ }catch(error){
+  message.textContent="Yatay görünüm için cihazı yan çevir.";
+ }
+}
+function closeAquarium(){
+ if(window.parent!==window && typeof window.parent.closeGamePage==="function"){
+  window.parent.closeGamePage();
+ }else if(window.parent!==window){
+  window.parent.postMessage("boc-phone-close-page","*");
+ }else{
+  window.location.href="index.html";
+ }
 }
 </script>
+
 </body>
 </html>
