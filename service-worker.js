@@ -6,7 +6,6 @@ const CORE_FILES = [
   BASE + "telefon.html",
   BASE + "kitap.html",
   BASE + "akvaryum.html",
-  BASE + "akvaryum-assets/",
   BASE + "manifest.json",
   BASE + "oda.jpeg",
   BASE + "telefonarkaplan.jpeg",
