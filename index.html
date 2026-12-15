@@ -36,11 +36,11 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="openGamePage('telefon.html')"></button>
   <button class="hotspot aquarium-hotspot" aria-label="Akvaryumu aç" onclick="openAquariumPage()"></button>
 </main>
-<div class="version-label">v.7</div>
+<div class="version-label">v.8</div>
 <script>
 const gameFrame=document.getElementById("pageFrame");
 function openGamePage(page){
-  gameFrame.src=page + "?v=7";
+  gameFrame.src=page + "?v=8";
   gameFrame.classList.add("active");
 }
 function openAquariumPage(){
@@ -53,7 +53,7 @@ function openAquariumPage(){
 }
 window.closeGamePage = function(){
   gameFrame.classList.remove("active");
-  try{if(screen.orientation && screen.orientation.unlock)screen.orientation.unlock();}catch(_){}
+  if(!(document.fullscreenElement || document.webkitFullscreenElement)){try{if(screen.orientation && screen.orientation.unlock)screen.orientation.unlock();}catch(_){}}
 };
 window.addEventListener("message",event=>{
   if(event.origin!==location.origin)return;
@@ -88,11 +88,22 @@ if ("serviceWorker" in navigator) {
         el.webkitRequestFullscreen();
       }
     } catch (_) {}
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch (_) {}
     refresh();
   }
   if (button) button.addEventListener("click", enterFullscreen);
-  document.addEventListener("fullscreenchange", refresh);
-  document.addEventListener("webkitfullscreenchange", refresh);
+  const onFullscreenChange = () => {
+    refresh();
+    if (!isFullscreen()) {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+    }
+  };
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
   refresh();
 })();
 </script>
