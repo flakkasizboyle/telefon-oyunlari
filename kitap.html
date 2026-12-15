@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#17120e">
 <title>İki Şehrin Arasında — Masal Kitabı</title>
-<!-- Sürüm v15 | @gullabs/flipbook-core 3.2.2; MPL-2.0; https://github.com/gul-labs/flipbook -->
+<!-- Sürüm v16 | Ana oyunun tam ekran düzenini kullanır; @gullabs/flipbook-core 3.2.2 -->
 <style>
 :root{--ink:#342719;--paper:#ead9b6;--paper2:#f4e8cc;--gold:#b18a50}
 *{box-sizing:border-box}
@@ -14,7 +14,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17120e;col
 #stage{flex:1;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
 #book-wrap{width:min(96vw, calc(100dvh * 2.87));aspect-ratio:1120 / 390;height:auto;max-height:100dvh;display:flex;align-items:center;justify-content:center;position:relative;flex:none;box-shadow:none}
 #book{width:100%;height:100%;margin:auto}
-#fullscreen{position:fixed;top:12px;right:12px;z-index:1000;border:1px solid #c39a5b;border-radius:20px;padding:9px 13px;background:#33271ccc;color:#f5e7c9;font: bold 12px Arial,sans-serif;letter-spacing:.04em;backdrop-filter:blur(4px)}
 .page{background:transparent;color:var(--ink);overflow:hidden;position:relative}
 
 .page-inner{height:100%;width:100%;position:relative;padding:5.5% 7%;display:flex;flex-direction:column;z-index:1;overflow:hidden;container-type:size;background:url('https://raw.githubusercontent.com/flakkasizboyle/kitap/main/kitapsayfasi.png') center center / 100% 100% no-repeat}
@@ -42,7 +41,6 @@ p{font-size:2.65cqw;line-height:1.38;margin:0 0 1.45cqw;text-align:left}
 <body>
 <button id="close-book" type="button" aria-label="Odaya dön">×</button>
 <div id="app">
- <button id="fullscreen" type="button">⛶ YATAY TAM EKRAN</button>
  <main id="stage"><div id="book-wrap"><div id="book">
 <div class="page cover illustrated-cover" data-density="hard"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/kapak.png" alt="İki Şehrin Arasında — ön kapak" draggable="false"></div></div>
   <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/1.png" alt="İki Şehrin Arasında — 1. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
@@ -81,20 +79,6 @@ document.getElementById('close-book').addEventListener('click',()=>{
  try{if(window.parent!==window && typeof window.parent.closeGamePage==='function'){window.parent.closeGamePage();return;}}catch(e){}
  try{window.parent.postMessage('boc-phone-close-page','*');}catch(e){}
 });
-const fullBtn=document.getElementById('fullscreen');
-fullBtn.addEventListener('click',async()=>{
- try{
-  if(!document.fullscreenElement && document.documentElement.requestFullscreen){
-   await document.documentElement.requestFullscreen();
-  }
- }catch(e){}
- try{
-  if(screen.orientation && screen.orientation.lock){
-   await screen.orientation.lock('landscape');
-  }
- }catch(e){}
-});
-
 let flip;
 function startBook(){
  const root=document.getElementById('book');
