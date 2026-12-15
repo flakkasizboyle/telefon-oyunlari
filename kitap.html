@@ -3,105 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Kitap</title>
+<meta name="theme-color" content="#17120e">
+<title>İki Şehrin Arasında — Masal Kitabı</title>
+<!-- Sürüm v15 | @gullabs/flipbook-core 3.2.2; MPL-2.0; https://github.com/gul-labs/flipbook -->
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-body{position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
-.close-button{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));width:42px;height:42px;border:1px solid #ffffff45;border-radius:50%;background:#ffffff25;color:#fff;font:24px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);z-index:50;cursor:pointer}
-.book{position:relative;width:min(94vw,calc(92dvh * 9 / 16));height:min(92dvh,calc(94vw * 16 / 9));max-width:calc(100vw - 18px);max-height:calc(100dvh - 30px);filter:drop-shadow(0 10px 22px #0009);overflow:visible;touch-action:none}
-.page{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,opacity,filter}
-.page img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
-.page.leaving{transition:transform .24s cubic-bezier(.4,0,.8,.3),opacity .24s ease;opacity:0}
-.page.appearing{opacity:0;filter:blur(12px);transition:opacity .10s linear,filter .10s linear}
-.page.appearing.ready{opacity:1;filter:blur(0)}
-.page-count{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#e8d9b8cc;font:12px Georgia,serif;letter-spacing:2px;pointer-events:none;text-shadow:0 1px 4px #000}
+:root{--ink:#342719;--paper:#ead9b6;--paper2:#f4e8cc;--gold:#b18a50}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17120e;color:#f3e8d3;font-family:Georgia,'Times New Roman',serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#17120e url('https://raw.githubusercontent.com/flakkasizboyle/kitap/main/kitaparkaplan.jpeg') center center / cover no-repeat}
+#stage{flex:1;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+#book-wrap{width:min(96vw, calc(100dvh * 2.87));aspect-ratio:1120 / 390;height:auto;max-height:100dvh;display:flex;align-items:center;justify-content:center;position:relative;flex:none;box-shadow:none}
+#book{width:100%;height:100%;margin:auto}
+#fullscreen{position:fixed;top:12px;right:12px;z-index:1000;border:1px solid #c39a5b;border-radius:20px;padding:9px 13px;background:#33271ccc;color:#f5e7c9;font: bold 12px Arial,sans-serif;letter-spacing:.04em;backdrop-filter:blur(4px)}
+.page{background:transparent;color:var(--ink);overflow:hidden;position:relative}
+
+.page-inner{height:100%;width:100%;position:relative;padding:5.5% 7%;display:flex;flex-direction:column;z-index:1;overflow:hidden;container-type:size;background:url('https://raw.githubusercontent.com/flakkasizboyle/kitap/main/kitapsayfasi.png') center center / 100% 100% no-repeat}
+.page-number{margin-top:auto;text-align:center;font:1.95cqw Arial,sans-serif;letter-spacing:.2em;color:#8d7048;padding-top:2.1cqw}
+.kicker{font:1.8cqw Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#967342;margin-bottom:2.1cqw}
+h1{font-size:8.2cqw;font-weight:normal;line-height:1.05;margin:0 0 2.7cqw;color:#53391f}
+h2{font-size:4.45cqw;font-weight:normal;margin:0 0 1.8cqw;color:#624326;line-height:1.08}
+p{font-size:2.65cqw;line-height:1.38;margin:0 0 1.45cqw;text-align:left}
+.cover{background:radial-gradient(ellipse at center,#795a37,#3d2a1b 75%);color:#f2dfb8;border:0}
+
+.cover .page-inner{justify-content:center;text-align:center;padding:12%;background:radial-gradient(ellipse at center,#795a37,#3d2a1b 75%);color:#f2dfb8;border:5px double #b18a50}.cover .page-inner:after{content:"";position:absolute;inset:12px;border:1px solid #c9a66e;pointer-events:none}.illustrated-cover .page-inner{display:block;padding:0;border:0;background:none}.illustrated-cover .page-inner:after{display:none}.illustrated-cover .page-inner img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.cover h1{color:#f4dfb7;font-size:8.5cqw;letter-spacing:.06em}
+.cover p{color:#e2c99f;text-align:center;font-size:2.9cqw}
+.ornament{font-size:5.4cqw;color:#c9a66e;margin:3.2cqw 0}
+.story-end{margin-top:auto;text-align:center;color:#987548;font-size:3.2cqw;letter-spacing:.4em}
+.test-image-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+.test-image-overlay img{display:block;width:auto;height:auto;max-width:88cqh;max-height:88cqw;object-fit:contain;transform:rotate(90deg);flex:none}
+
+
+.illustrated-page .page-inner{padding:0;background:none;display:block;overflow:hidden}
+.illustrated-page .page-inner img{display:block;width:100%;height:100%;object-fit:fill;border:0;margin:0;padding:0;user-select:none;-webkit-user-drag:none}
+#close-book{position:fixed;top:12px;left:12px;z-index:1001;width:38px;height:38px;border:1px solid #c39a5b;border-radius:50%;background:#33271ccc;color:#f5e7c9;font:24px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 </style>
 </head>
 <body>
-<button class="close-button" aria-label="Odaya dön" onclick="if(window.parent!==window){if(typeof window.parent.closeGamePage==='function'){window.parent.closeGamePage()}else{window.parent.postMessage('boc-phone-close-page','*')}}else{location.href='index.html'}">×</button>
-<main class="book" id="book" aria-label="Kitap sayfaları">
- <div class="page" id="page"><img id="pageImage" src="sayfa1.png" alt="Kitap sayfası"></div>
-</main>
-<div class="page-count" id="pageCount">1 / 3</div>
-<script>
-(()=>{
- const pages=['sayfa1.png','sayfa2.png','sayfa3.png'];
- const book=document.getElementById('book'), pageEl=document.getElementById('page');
- const img=document.getElementById('pageImage'), count=document.getElementById('pageCount');
- let page=0, dragging=false, startX=0, startY=0, dx=0, pointerId=null, busy=false;
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function updateCount(){count.textContent=(page+1)+' / '+pages.length;}
- function start(e){
-  if(busy||pointerId!==null)return;
-  pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;dx=0;dragging=true;
-  book.setPointerCapture(pointerId);
- }
- function move(e){
-  if(!dragging||e.pointerId!==pointerId)return;
-  dx=e.clientX-startX;
-  const w=book.getBoundingClientRect().width;
-  const limited=clamp(dx,-w,w);
-  pageEl.style.transform='translateX('+limited+'px)';
-  pageEl.style.opacity=String(1-Math.min(.28,Math.abs(limited)/w*.28));
- }
- function settle(commit){
-  if(!dragging)return;
-  dragging=false;busy=true;
-  const dir=dx<0?'next':'prev';
-  const allowed=commit&&((dir==='next'&&page<pages.length-1)||(dir==='prev'&&page>0));
-  pageEl.style.transition='transform .24s cubic-bezier(.4,0,.8,.3),opacity .24s ease';
-  if(allowed){
-   const w=book.getBoundingClientRect().width;
-   pageEl.style.transform='translateX('+(dir==='next'?-w*1.12:w*1.12)+'px)';
-   pageEl.style.opacity='0';
-   const afterExit=()=>{
-    pageEl.removeEventListener('transitionend',afterExit);
-    page+=dir==='next'?1:-1;
-    updateCount();
-    pageEl.style.transition='none';
-    pageEl.style.transform='translateX(0)';
-    pageEl.style.opacity='0';
-    img.src=pages[page];
-    pageEl.classList.remove('leaving','appearing','ready');
-    busy=false;
-    setTimeout(()=>{
-     pageEl.classList.add('appearing');
-     requestAnimationFrame(()=>requestAnimationFrame(()=>pageEl.classList.add('ready')));
-     setTimeout(()=>{
-      pageEl.classList.remove('appearing','ready');
-      pageEl.style.transition='';
-      pageEl.style.opacity='';
-      busy=false;
-     },120);
-    },100);
-   };
-   pageEl.addEventListener('transitionend',afterExit,{once:true});
-  }else{
-   pageEl.style.transform='translateX(0)';
-   pageEl.style.opacity='1';
-   const reset=()=>{
-    pageEl.removeEventListener('transitionend',reset);
-    pageEl.style.transition='';pageEl.style.opacity='';busy=false;
-   };
-   pageEl.addEventListener('transitionend',reset,{once:true});
+<button id="close-book" type="button" aria-label="Odaya dön">×</button>
+<div id="app">
+ <button id="fullscreen" type="button">⛶ YATAY TAM EKRAN</button>
+ <main id="stage"><div id="book-wrap"><div id="book">
+<div class="page cover illustrated-cover" data-density="hard"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/kapak.png" alt="İki Şehrin Arasında — ön kapak" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/1.png" alt="İki Şehrin Arasında — 1. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/2.png" alt="İki Şehrin Arasında — 2. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/3.png" alt="İki Şehrin Arasında — 3. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/4.png" alt="İki Şehrin Arasında — 4. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/5.png" alt="İki Şehrin Arasında — 5. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/6.png" alt="İki Şehrin Arasında — 6. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/7.png" alt="İki Şehrin Arasında — 7. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/8.png" alt="İki Şehrin Arasında — 8. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/9.png" alt="İki Şehrin Arasında — 9. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/10.png" alt="İki Şehrin Arasında — 10. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/11.png" alt="İki Şehrin Arasında — 11. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/12.png" alt="İki Şehrin Arasında — 12. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/13.png" alt="İki Şehrin Arasında — 13. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/14.png" alt="İki Şehrin Arasında — 14. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/15.png" alt="İki Şehrin Arasında — 15. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/16.png" alt="İki Şehrin Arasında — 16. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/17.png" alt="İki Şehrin Arasında — 17. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/18.png" alt="İki Şehrin Arasında — 18. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/19.png" alt="İki Şehrin Arasında — 19. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/20.png" alt="İki Şehrin Arasında — 20. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/21.png" alt="İki Şehrin Arasında — 21. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/22.png" alt="İki Şehrin Arasında — 22. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/23.png" alt="İki Şehrin Arasında — 23. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+  <div class="page illustrated-page"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/24.png" alt="İki Şehrin Arasında — 24. sayfa" loading="lazy" decoding="async" draggable="false"></div></div>
+
+  <div class="page cover illustrated-cover" data-density="hard"><div class="page-inner"><img src="https://raw.githubusercontent.com/flakkasizboyle/kitap/main/arkakapak.png" alt="İki Şehrin Arasında — arka kapak" draggable="false"></div></div>
+ </div></div></main>
+</div>
+<script type="module">
+import { PageFlip } from "https://esm.run/@gullabs/flipbook-core@3.2.2";
+
+
+document.getElementById('close-book').addEventListener('click',()=>{
+ try{if(window.parent!==window && typeof window.parent.closeGamePage==='function'){window.parent.closeGamePage();return;}}catch(e){}
+ try{window.parent.postMessage('boc-phone-close-page','*');}catch(e){}
+});
+const fullBtn=document.getElementById('fullscreen');
+fullBtn.addEventListener('click',async()=>{
+ try{
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen){
+   await document.documentElement.requestFullscreen();
   }
+ }catch(e){}
+ try{
+  if(screen.orientation && screen.orientation.lock){
+   await screen.orientation.lock('landscape');
+  }
+ }catch(e){}
+});
+
+let flip;
+function startBook(){
+ const root=document.getElementById('book');
+ try{
+  flip=new PageFlip(root,{
+   width:560,
+   height:390,
+   sizing:'responsive',
+   minWidth:260,
+   maxWidth:1400,
+   minHeight:190,
+   maxHeight:1000,
+   drawShadow:true,
+   flippingTime:850,
+   usePortrait:false,
+   initialPage:0,
+   autoSize:true,
+   maxShadowOpacity:.45,
+   hardCovers:true,
+   allowTouchScroll:false,
+   swipeDistance:25,
+   pointerInput:['mouse','touch','pen'],
+   foldCornerOnHover:true,
+   flipOnClick:'anywhere',
+   pageBackground:'transparent'
+  });
+  flip.loadFromHTML(document.querySelectorAll('.page'));
+ }catch(error){
+  console.error('Kitap motoru başlatılamadı:',error);
+
  }
- book.addEventListener('pointerdown',start);
- book.addEventListener('pointermove',move);
- book.addEventListener('pointerup',e=>{
-  if(e.pointerId!==pointerId)return;
-  const distance=Math.abs(dx), direction=dx<0?'next':'prev';
-  const allowed=(direction==='next'&&page<pages.length-1)||(direction==='prev'&&page>0);
-  pointerId=null;settle(distance>Math.max(42,book.clientWidth*.16)&&allowed);
- });
- book.addEventListener('pointercancel',e=>{
-  if(e.pointerId!==pointerId)return;
-  pointerId=null;settle(false);
- });
- updateCount();
-})();
+}
+window.addEventListener('load',()=>{requestAnimationFrame(startBook);},{once:true});
+document.addEventListener('keydown',event=>{
+ if(!flip || flip.isAnimating())return;
+ if(event.key==='ArrowRight')flip.flipNext();
+ if(event.key==='ArrowLeft')flip.flipPrev();
+
+});
 </script>
 </body>
 </html>
