@@ -279,17 +279,15 @@ function drawFoam(){
 }
 
 /* =========================================================
-   7 FOTOĞRAF VE GÖL ÜZERİNDE HER BİRİNDEN 5 RASTGELE NOKTA
+   5 FOTOĞRAF VE GÖL ÜZERİNDE HER BİRİNDEN 5 RASTGELE NOKTA
 ========================================================= */
 
 const PHOTO_ITEMS=[
- {id:"photo1",name:"Fotoğraf 1",pageUrl:"https://hizliresim.com/jvlm6zwb",code:"jvlm6zwb",speed:1.00,jitter:0.55},
- {id:"photo2",name:"Fotoğraf 2",pageUrl:"https://hizliresim.com/mqepulhq",code:"mqepulhq",speed:1.10,jitter:0.60},
- {id:"photo3",name:"Fotoğraf 3",pageUrl:"https://hizliresim.com/zmpssrkw",code:"zmpssrkw",speed:1.15,jitter:0.65},
- {id:"photo4",name:"Fotoğraf 4",pageUrl:"https://hizliresim.com/7bykhs5l",code:"7bykhs5l",speed:1.20,jitter:0.70},
- {id:"photo5",name:"Fotoğraf 5",pageUrl:"https://hizliresim.com/0hgpafrs",code:"0hgpafrs",speed:1.25,jitter:0.75},
- {id:"photo6",name:"Fotoğraf 6",pageUrl:"https://hizliresim.com/pqsavgfg",code:"pqsavgfg",speed:1.30,jitter:0.80},
- {id:"photo7",name:"Fotoğraf 7",pageUrl:"https://hizliresim.com/iy8u5vop",code:"iy8u5vop",speed:1.35,jitter:0.85}
+ {id:"photo1",name:"Fotoğraf 1",src:"./görsel1.jpeg",message:"Böyle aptalca pozlar verdiğimiz nice senelere",speed:1.00,jitter:0.55},
+ {id:"photo2",name:"Fotoğraf 2",src:"./görsel2.jpeg",message:"\"Dikkati dağılmışken öpebilirim\" bakışı",speed:1.10,jitter:0.60},
+ {id:"photo3",name:"Fotoğraf 3",src:"./görsel3.jpeg",message:"Odaklanmışıkk",speed:1.15,jitter:0.65},
+ {id:"photo4",name:"Fotoğraf 4",src:"./görsel4.jpeg",message:"BİZZZZZ BEEEEEE",speed:1.20,jitter:0.70},
+ {id:"photo5",name:"Fotoğraf 5",src:"./görsel5.jpeg",message:"Ölürüm ki gamzelerine (yaşarım)",speed:1.25,jitter:0.75}
 ];
 
 function createFallbackDataUrl(label){
@@ -303,28 +301,13 @@ function createFallbackDataUrl(label){
 }
 
 PHOTO_ITEMS.forEach(item=>{
- const candidates=[
-  `https://i.hizliresim.com/${item.code}.jpg`,
-  `https://i.hizliresim.com/${item.code}.png`,
-  `https://i.hizliresim.com/${item.code}.jpeg`,
-  `https://i.hizliresim.com/${item.code}.webp`,
-  item.pageUrl
- ];
  item.img=new Image();
- item.resolvedUrl=candidates[0];
- let idx=0;
- const tryNext=()=>{
-  if(idx>=candidates.length){
-   item.resolvedUrl=createFallbackDataUrl(item.name);
-   item.img.src=item.resolvedUrl;
-   return;
-  }
-  const url=candidates[idx++];
-  item.resolvedUrl=url;
-  item.img.src=url;
+ item.resolvedUrl=item.src;
+ item.img.onerror=()=>{
+  item.resolvedUrl=createFallbackDataUrl(item.name);
+  item.img.src=item.resolvedUrl;
  };
- item.img.onerror=tryNext;
- tryNext();
+ item.img.src=item.src;
 });
 
 const COPIES_PER_PHOTO=5;
@@ -428,7 +411,7 @@ canvas.addEventListener("pointerdown",e=>{
 });
 
 /* =========================================================
-   7 SLOTLU TEKİL FOTOĞRAF ENVANTERİ
+   5 SLOTLU TEKİL FOTOĞRAF ENVANTERİ
 ========================================================= */
 
 function addPhotoToInventory(photo){
@@ -517,6 +500,8 @@ function showFullscreenPhotoReveal(photo,checkEndOnClose=true,useFiveSecondLock=
  photoRevealImg.src=photo.resolvedUrl;
  photoRevealOverlay.classList.add("open");
 
+ denemeText.textContent=photo.message||"";
+ 
  // 1. Önce fotoğraf yavaşça büyüyerek tam ekran olsun
  requestAnimationFrame(()=>{
   requestAnimationFrame(()=>{
@@ -528,7 +513,7 @@ function showFullscreenPhotoReveal(photo,checkEndOnClose=true,useFiveSecondLock=
   revealLocked=true;
   canDismissReveal=false;
 
-  // 2. 1 saniye sonra ekranda büyük ve yeşil DENEME yazısı çıksın
+  // 2. 1 saniye sonra ekranda büyük ve yeşil fotoğrafa ait mesaj görünsün
   denemeShowTimer=setTimeout(()=>{
    denemeText.classList.add("show");
 
@@ -979,7 +964,7 @@ document.querySelectorAll("[data-shop]").forEach(button=>{
   closeOverlay("dockPanel");
   document.getElementById("shopTitle").textContent=name;
   const messages={
-   "FOTOĞRAFÇI":"Fotoğrafçılık malzemeleri dükkânı.<br><br>Gölde 7 farklı fotoğrafın her birinden 5 kopya bulunuyor. Birini bulduğunda diğer 4 kopyası da haritadan kalkar.",
+   "FOTOĞRAFÇI":"Fotoğrafçılık malzemeleri dükkânı.<br><br>Gölde 5 farklı fotoğrafın her birinden 5 kopya bulunuyor. Birini bulduğunda diğer 4 kopyası da haritadan kalkar.",
    "TAMİRHANE":"Tekne bakım ve onarım bölümü.<br><br>Teknenin gövdesi ve motoru iyi durumda.",
    "TAKAS":"Topladığın "+collectedPhotoIds.size+" / "+PHOTO_ITEMS.length+" fotoğraf sağ üstteki albümde saklanıyor.",
    "TEKNECİ":"Tekne hızları 1.00 ile 5.00 arasında kademeli olarak ayarlandı."
