@@ -36,11 +36,11 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="openGamePage('telefon.html')"></button>
   <button class="hotspot aquarium-hotspot" aria-label="Akvaryumu aç" onclick="openAquariumPage()"></button>
 </main>
-<div class="version-label">v.9</div>
+<div class="version-label">v.10</div>
 <script>
 const gameFrame=document.getElementById("pageFrame");
 function openGamePage(page){
-  gameFrame.src=page + "?v=9";
+  gameFrame.src=page + "?v=10";
   gameFrame.classList.add("active");
 }
 function lockLandscape(){
