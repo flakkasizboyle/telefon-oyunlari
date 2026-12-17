@@ -283,11 +283,11 @@ function drawFoam(){
 ========================================================= */
 
 const PHOTO_ITEMS=[
- {id:"photo1",name:"Fotoğraf 1",src:"./görsel1.jpeg",speed:1.00,jitter:0.55},
- {id:"photo2",name:"Fotoğraf 2",src:"./görsel2.jpeg",speed:1.10,jitter:0.60},
- {id:"photo3",name:"Fotoğraf 3",src:"./görsel3.jpeg",speed:1.15,jitter:0.65},
- {id:"photo4",name:"Fotoğraf 4",src:"./görsel4.jpeg",speed:1.20,jitter:0.70},
- {id:"photo5",name:"Fotoğraf 5",src:"./görsel5.jpeg",speed:1.25,jitter:0.75}
+ {id:"photo1",name:"Fotoğraf 1",src:"./görsel1.jpeg",message:"Böyle aptalca pozlar verdiğimiz nice senelere",speed:1.00,jitter:0.55},
+ {id:"photo2",name:"Fotoğraf 2",src:"./görsel2.jpeg",message:"\"Dikkati dağılmışken öpebilirim\" bakışı",speed:1.10,jitter:0.60},
+ {id:"photo3",name:"Fotoğraf 3",src:"./görsel3.jpeg",message:"Odaklanmışıkk",speed:1.15,jitter:0.65},
+ {id:"photo4",name:"Fotoğraf 4",src:"./görsel4.jpeg",message:"BİZZZZZ BEEEEEE",speed:1.20,jitter:0.70},
+ {id:"photo5",name:"Fotoğraf 5",src:"./görsel5.jpeg",message:"Ölürüm ki gamzelerine (yaşarım)",speed:1.25,jitter:0.75}
 ];
 
 function createFallbackDataUrl(label){
@@ -500,6 +500,8 @@ function showFullscreenPhotoReveal(photo,checkEndOnClose=true,useFiveSecondLock=
  photoRevealImg.src=photo.resolvedUrl;
  photoRevealOverlay.classList.add("open");
 
+ denemeText.textContent=photo.message||"";
+ 
  // 1. Önce fotoğraf yavaşça büyüyerek tam ekran olsun
  requestAnimationFrame(()=>{
   requestAnimationFrame(()=>{
@@ -511,7 +513,7 @@ function showFullscreenPhotoReveal(photo,checkEndOnClose=true,useFiveSecondLock=
   revealLocked=true;
   canDismissReveal=false;
 
-  // 2. 1 saniye sonra ekranda büyük ve yeşil DENEME yazısı çıksın
+  // 2. 1 saniye sonra ekranda büyük ve yeşil fotoğrafa ait mesaj görünsün
   denemeShowTimer=setTimeout(()=>{
    denemeText.classList.add("show");
 
