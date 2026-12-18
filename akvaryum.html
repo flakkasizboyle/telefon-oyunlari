@@ -291,7 +291,6 @@ html,body{
 
  <div id="controls">
   <button onclick="location.reload()">YENİLE</button>
-  <button onclick="enterFullscreen()">TAM EKRAN</button>
   <button id="fishButton" type="button">BALIKLAR</button>
   <button id="decorationButton" type="button">DEKORASYON</button>
   <button onclick="closeAquarium()">KAPAT</button>
@@ -355,7 +354,7 @@ html,body{
 
   <div id="message">Küçük akvaryumuna hoş geldin!</div>
   <button id="feedButton" type="button">YEM AT</button>
-  <div id="versionTag">v40</div>
+  <div id="versionTag">v41</div>
 
  </div>
 </div>
@@ -1478,23 +1477,7 @@ function startDoryAnimation(targetSprite=fish4Sprite){
 
 })();
  
-/* TAM EKRAN VE YATAY MOD */
-
-async function enterFullscreen(){
-
- try{
-  if(!document.fullscreenElement){
-   await document.documentElement.requestFullscreen();
-  }
-
-  if(screen.orientation && screen.orientation.lock){
-   await screen.orientation.lock("landscape");
-  }
-
- }catch(error){
-  message.textContent="Yatay görünüm için cihazı yan çevir.";
- }
-}
+/* Oda ekranı tam ekranı yönetir; akvaryum yalnızca yatay yönlendirme görünümünü kullanır. */
 function closeAquarium(){
  if(window.parent!==window && typeof window.parent.closeGamePage==="function"){
   window.parent.closeGamePage();
