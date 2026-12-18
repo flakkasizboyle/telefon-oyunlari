@@ -349,7 +349,7 @@ html,body{
 
   <div id="message">Küçük akvaryumuna hoş geldin!</div>
   <button id="feedButton" type="button">YEM AT</button>
-  <div id="versionTag">v42</div>
+  <div id="versionTag">v43</div>
 
  </div>
 </div>
@@ -1425,38 +1425,44 @@ function startDoryAnimation(targetSprite=fish4Sprite){
  // Dekorasyon görselleri https://flakkasizboyle.github.io/akvaryum/susler/ klasöründen yüklenir.
  config={"aquarium":{"width":1672,"height":941},"decorations":[{"id":"beyinmercan","name":"Beyin mercan","file":"beyinmercan.png","initialPosition":{"x":836,"y":765}},{"id":"borumercan","name":"Boru mercan","file":"borumercan.png","initialPosition":{"x":836,"y":765}},{"id":"deliklikaya","name":"Delikli kaya","file":"deliklikaya.png","initialPosition":{"x":836,"y":765}},{"id":"sutun","name":"Sütun","file":"sütun.png","initialPosition":{"x":836,"y":765}},{"id":"denizkabugu","name":"Deniz kabuğu","file":"denizkabuğu.png","initialPosition":{"x":836,"y":765}},{"id":"denizyildizi","name":"Deniz yıldızı","file":"denizyıldızı.png","initialPosition":{"x":836,"y":765}},{"id":"gecit","name":"Geçit","file":"geçit.png","initialPosition":{"x":836,"y":765}},{"id":"istiridye","name":"İstiridye","file":"istiridye.png","initialPosition":{"x":836,"y":765}},{"id":"isarettaslari","name":"İşaret taşları","file":"işarettaşları.png","initialPosition":{"x":836,"y":765}},{"id":"kristal","name":"Kristal","file":"kristal.png","initialPosition":{"x":836,"y":765}},{"id":"kirmizimercan","name":"Kırmızı mercan","file":"kırmızımercan.png","initialPosition":{"x":836,"y":765}},{"id":"tasfener","name":"Taş fener","file":"taşfener.png","initialPosition":{"x":836,"y":765}},{"id":"catlaktesti","name":"Çatlak testi","file":"çatlaktesti.png","initialPosition":{"x":148,"y":781.6666870117188}},{"id":"agackoku","name":"Ağaç kökü","file":"ağaçkökü.png","initialPosition":{"x":836,"y":765}},{"id":"batik_gemi","name":"Batık gemi","file":"batık_gemi.png","initialPosition":{"x":836,"y":765}},{"id":"buyuk_mercan_2","name":"Büyük mercan 2","file":"büyükmercan (1).png","initialPosition":{"x":836,"y":765}},{"id":"dalgic_kaski","name":"Dalgıç kaskı","file":"dalgıç_kaskı.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kestanesi","name":"Deniz kestanesi","file":"deniz_kestanesi.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_2","name":"Deniz kabuğu 2","file":"denizkabuğu3.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_3","name":"Deniz kabuğu 3","file":"denizkabuğu4.png","initialPosition":{"x":836,"y":765}},{"id":"ficı","name":"Fıçı","file":"fıçı.png","initialPosition":{"x":836,"y":765}},{"id":"gemi_diregi","name":"Gemi direği","file":"gemidireği.png","initialPosition":{"x":836,"y":765}},{"id":"hazine","name":"Hazine","file":"hazine.png","initialPosition":{"x":836,"y":765}},{"id":"kayalik_2","name":"Kayalık 2","file":"kayalık (1).png","initialPosition":{"x":836,"y":765}},{"id":"kayalik","name":"Kayalık","file":"kayalık.png","initialPosition":{"x":836,"y":765}},{"id":"kule","name":"Kule","file":"kule.png","initialPosition":{"x":836,"y":765}},{"id":"kucuk_magara","name":"Küçük mağara","file":"küçük_mağara.png","initialPosition":{"x":836,"y":765}},{"id":"mor_mercan","name":"Mor mercan","file":"mor_mercan.png","initialPosition":{"x":836,"y":765}}]};
  (async()=>{
-  try{
-   for(const item of config.decorations){
-    if(isStone(item)){
-     item.imageSize={width:128,height:128};
-     item.basePoint={x:64,y:128};
-     continue;
-    }
-    const probe=new Image();
-    probe.src=assetUrl(item);
-    await new Promise((resolve,reject)=>{
-     if(probe.complete&&probe.naturalWidth){resolve();return;}
-     probe.onload=resolve;
-     probe.onerror=()=>reject(new Error("Dekorasyon görseli yüklenemedi: "+item.name));
-    });
-    item.imageSize={width:probe.naturalWidth,height:probe.naturalHeight};
-    item.basePoint={x:item.imageSize.width/2,y:item.imageSize.height};
+  const outcomes=await Promise.allSettled(config.decorations.map(async item=>{
+   if(isStone(item)){
+    item.imageSize={width:128,height:128};
+    item.basePoint={x:64,y:128};
+    return item.id;
    }
-   renderDecorationItems();
-   placements=[];
-   const savedState=(()=>{try{return JSON.parse(localStorage.getItem("miniAkvaryumSave_v1")||"null");}catch(error){return null;}})();
-   const validIds=new Set(config.decorations.map(item=>item.id));
-   placements=Array.isArray(savedState&&savedState.decorations)?savedState.decorations.filter(p=>p&&validIds.has(p.id)&&Number.isFinite(p.x)&&Number.isFinite(p.y)).map(p=>({id:p.id,x:p.x,y:p.y,flipped:!!p.flipped,placementId:typeof p.placementId==="string"?p.placementId:("placement_"+Date.now()+"_"+Math.random().toString(36).slice(2,8))})):[];
-   window.aquariumDecorationsReady=true;
-   renderDecorations();
-   if(window.saveAquariumState)window.saveAquariumState();
-   message.textContent=config.decorations.length+" dekorasyon yüklendi. Kayıtlı süsler geri yüklendi.";
-  }catch(error){
-   decorationItems.innerHTML='<span style="grid-column:1/-1;font-size:11px">Dekorasyonlar yüklenemedi: '+error.message+'</span>';
-   message.textContent="Dekorasyon kataloğu yüklenemedi.";
+   const probe=new Image();
+   await new Promise((resolve,reject)=>{
+    probe.onload=resolve;
+    probe.onerror=()=>reject(new Error(item.name));
+    probe.src=assetUrl(item);
+    if(probe.complete){
+     if(probe.naturalWidth>0)resolve();
+     else reject(new Error(item.name));
+    }
+   });
+   item.imageSize={width:probe.naturalWidth,height:probe.naturalHeight};
+   item.basePoint={x:item.imageSize.width/2,y:item.imageSize.height};
+   return item.id;
+  }));
+  const loadedIds=new Set(outcomes.filter(x=>x.status==="fulfilled").map(x=>x.value));
+  const failedNames=outcomes.map((x,index)=>x.status==="rejected"?config.decorations[index].name:null).filter(Boolean);
+  config.decorations=config.decorations.filter(item=>loadedIds.has(item.id));
+  renderDecorationItems();
+  placements=[];
+  const savedState=(()=>{try{return JSON.parse(localStorage.getItem("miniAkvaryumSave_v1")||"null");}catch(error){return null;}})();
+  const validIds=new Set(config.decorations.map(item=>item.id));
+  placements=Array.isArray(savedState&&savedState.decorations)?savedState.decorations.filter(p=>p&&validIds.has(p.id)&&Number.isFinite(p.x)&&Number.isFinite(p.y)).map(p=>({id:p.id,x:p.x,y:p.y,flipped:!!p.flipped,placementId:typeof p.placementId==="string"?p.placementId:("placement_"+Date.now()+"_"+Math.random().toString(36).slice(2,8))})):[];
+  window.aquariumDecorationsReady=true;
+  renderDecorations();
+  if(window.saveAquariumState)window.saveAquariumState();
+  message.textContent=failedNames.length
+   ? loadedIds.size+" dekorasyon yüklendi. Yüklenemeyen: "+failedNames.join(", ")
+   : loadedIds.size+" dekorasyon yüklendi. Kayıtlı süsler geri yüklendi.";
+  if(failedNames.length){
+   decorationItems.insertAdjacentHTML("beforeend",'<span style="grid-column:1/-1;font-size:10px;color:#ffd2a8">Yüklenemeyen görseller: '+failedNames.join(", ")+'</span>');
   }
  })();
-
 })();
  
 /* Oda ekranı tam ekranı yönetir; akvaryum yalnızca yatay yönlendirme görünümünü kullanır. */
