@@ -354,7 +354,7 @@ html,body{
 
   <div id="message">Küçük akvaryumuna hoş geldin!</div>
   <button id="feedButton" type="button">YEM AT</button>
-  <div id="versionTag">v37</div>
+  <div id="versionTag">v38</div>
 
  </div>
 </div>
@@ -362,7 +362,7 @@ html,body{
 <script>
 const images={
  tank:"./akvaryum.png",
- clownfish:"./yenisoytari.png",
+ clownfish:"./soytari_5_kare.png",
  moorish:"./moorish.png",
  dory:"./dory.png",
  mandarin:"./mandalina.png",
@@ -821,43 +821,25 @@ function animateAllFish(time){
 }
 requestAnimationFrame(animateAllFish);
 
-/* İKİNCİ BALIK: SOYTARI BALIĞI */
+/* İKİNCİ BALIK: SOYTARI BALIĞI — hazır 5 karelik spritesheet */
 const clownfishImage=new Image();
 clownfishImage.onload=()=>{
- /* Kullanıcının verdiği kesin kırpma koordinatları:
-    Kaynak: 1493x640. Her kare: 265x265.
-    Beş kare aynı boyutta tek bir şerit halinde birleştirilir. */
- const crops=[
-  {x:34,y:190,w:265,h:265},
-  {x:325,y:190,w:265,h:265},
-  {x:617,y:190,w:265,h:265},
-  {x:903,y:190,w:265,h:265},
-  {x:1197,y:190,w:265,h:265}
- ];
- const frameSize=265;
- const sheet=document.createElement("canvas");
- sheet.width=frameSize*5;
- sheet.height=frameSize;
- const ctx=sheet.getContext("2d");
- ctx.clearRect(0,0,sheet.width,sheet.height);
- ctx.imageSmoothingEnabled=false;
- crops.forEach((crop,i)=>{
-  ctx.drawImage(clownfishImage,crop.x,crop.y,crop.w,crop.h,i*frameSize,0,frameSize,frameSize);
- });
+ const frameWidth=clownfishImage.naturalWidth/5;
+ const frameHeight=clownfishImage.naturalHeight;
  fish2.style.width="3%";
-  fish2.style.aspectRatio="1 / 1";
- const sheetUrl=sheet.toDataURL("image/png");
+ fish2.style.aspectRatio=frameWidth+" / "+frameHeight;
+ const sheetUrl=images.clownfish;
  fish2Sprite.style.backgroundImage='url("'+sheetUrl+'")';
  fish2Sprite.style.setProperty("--clown-mask",'url("'+sheetUrl+'")');
  fish2Sprite.style.setProperty("--clown-frame-pos","0%");
  fish2Sprite.style.backgroundSize="500% 100%";
  fish2Sprite.style.backgroundRepeat="no-repeat";
- fish2Sprite.style.backgroundPosition="0% 0%";
+ fish2Sprite.style.backgroundPosition="0% 50%";
  refreshFishChoicePreviews();
- message.textContent="Soytarı balığı: koordinatlarla kesilmiş 5 kare yüklendi!";
+ message.textContent="Soytarı balığının 5 karelik animasyonu yüklendi!";
 };
 clownfishImage.onerror=()=>{
- message.textContent="Soytarı balığı görseli yüklenemedi.";
+ message.textContent="Soytarı balığı görseli yüklenemedi. soytari_5_kare.png dosyasını kontrol et.";
 };
 clownfishImage.src=images.clownfish;
 
