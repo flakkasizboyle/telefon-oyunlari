@@ -36,27 +36,10 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="openGamePage('telefon.html')"></button>
   <button class="hotspot aquarium-hotspot" aria-label="Akvaryumu aç" onclick="openAquariumPage()"></button>
 </main>
-<div class="version-label">v.13</div>
+<div class="version-label">v.14</div>
 <script>
 const gameFrame=document.getElementById("pageFrame");
-function openGamePage(page){
-  gameFrame.src=page + "?v=12";
-  gameFrame.classList.add("active");
-}
-function lockLandscape(){
-  try{
-    if(screen.orientation && screen.orientation.lock){
-      screen.orientation.lock("landscape").catch(()=>{});
-    }
-  }catch(_){}
-}
-function openAquariumPage(){
-  gameFrame.src="akvaryum.html?v=40";
-  gameFrame.classList.add("active");
-  lockLandscape();
-}
-async function openBookPage(){
-  openGamePage("kitap.html");
+async function enterMainFullscreen(){
   try{
     const el=document.documentElement;
     if(!document.fullscreenElement && !document.webkitFullscreenElement){
@@ -68,6 +51,27 @@ async function openBookPage(){
       }
     }
   }catch(_){}
+}
+function openGamePage(page){
+  gameFrame.src=page + "?v=12";
+  gameFrame.classList.add("active");
+}
+function lockLandscape(){
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      screen.orientation.lock("landscape").catch(()=>{});
+    }
+  }catch(_){}
+}
+async function openAquariumPage(){
+  gameFrame.src="akvaryum.html?v=41";
+  gameFrame.classList.add("active");
+  await enterMainFullscreen();
+  lockLandscape();
+}
+async function openBookPage(){
+  openGamePage("kitap.html");
+  await enterMainFullscreen();
   lockLandscape();
 }
 window.closeGamePage = function(){
@@ -98,15 +102,7 @@ if ("serviceWorker" in navigator) {
     if (button) button.hidden = isFullscreen();
   };
   async function enterFullscreen() {
-    try {
-      const el = document.documentElement;
-      if (el.requestFullscreen) {
-        try { await el.requestFullscreen({ navigationUI: "hide" }); }
-        catch (_) { await el.requestFullscreen(); }
-      } else if (el.webkitRequestFullscreen) {
-        el.webkitRequestFullscreen();
-      }
-    } catch (_) {}
+    await enterMainFullscreen();
     refresh();
   }
   if (button) button.addEventListener("click", enterFullscreen);
