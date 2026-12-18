@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<base href="https://raw.githubusercontent.com/flakkasizboyle/akvaryum/main/">
 <title>Mini Akvaryum</title>
 
 <style>
@@ -35,6 +36,8 @@ html,body{
  background:#244c5b;
 }
 
+#versionTag{position:absolute;right:9px;bottom:7px;z-index:20;color:#ffffffb8;font:10px monospace;text-shadow:1px 1px 3px #000;pointer-events:none}
+
 #tankImage{
  position:absolute;
  inset:0;
@@ -47,7 +50,7 @@ html,body{
 
 
 
-#fish2,#fish3,#fish4{
+#fish2,#fish3,#fish4,#fish5,#fish6,#fish7,#fish8{
  position:absolute;
  width:4.2%;
  aspect-ratio:373 / 640;
@@ -60,7 +63,7 @@ html,body{
 }
 
 /* Balık boyutları akvaryumda birbirlerine göre ölçeklenir. */
-#fish2,#fish3,#fish4{aspect-ratio:1 / 1;}
+#fish2,#fish3,#fish4,#fish5,#fish6,#fish7,#fish8{aspect-ratio:1 / 1;}
 #fish2{width:3%;}
 #fish3{width:5.8%;}
 #fish4{
@@ -68,8 +71,16 @@ html,body{
  left:77%;
  top:48%;
 }
+#fish5{
+ position:absolute;width:5.2%;aspect-ratio:229.6 / 333;height:auto;
+ left:25%;top:46%;z-index:3;pointer-events:none;transform-origin:center center;
+}
+#fish6{position:absolute;width:5.2%;aspect-ratio:1 / 1;left:58%;top:52%;z-index:3;pointer-events:none;transform-origin:center center;}
+#fish7{position:absolute;width:5.2%;aspect-ratio:1 / 1;left:39%;top:39%;z-index:3;pointer-events:none;transform-origin:center center;}
+#fish8{position:absolute;width:5.2%;aspect-ratio:1 / 1;left:17%;top:25%;z-index:3;pointer-events:none;transform-origin:center center;}
 
-#fish2Sprite,#fish3Sprite,#fish4Sprite{
+
+#fish2Sprite,#fish3Sprite,#fish4Sprite,#fish5Sprite,#fish6Sprite,#fish7Sprite,#fish8Sprite{
  width:100%;
  height:100%;
  position:relative;
@@ -109,7 +120,7 @@ html,body{
 }
 
 /* Aynı su altı ışık kırılması yeni iki balığa da uygulanır. */
-#fish3Sprite::after,#fish4Sprite::after{
+#fish3Sprite::after,#fish4Sprite::after,#fish5Sprite::after,#fish6Sprite::after,#fish7Sprite::after,#fish8Sprite::after{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:linear-gradient(118deg,transparent 12%,rgba(190,246,235,.28) 25%,transparent 38%),repeating-linear-gradient(155deg,transparent 0 9px,rgba(133,224,219,.16) 10px 12px,transparent 13px 21px),radial-gradient(ellipse at 65% 30%,rgba(105,215,220,.22),transparent 58%);
  background-size:190% 190%,220% 220%,160% 160%;mix-blend-mode:screen;opacity:.48;
@@ -189,6 +200,85 @@ html,body{
  }
 }
 
+#decorationButton{margin-left:auto}
+#decorationPanel{
+ position:absolute;top:56px;left:10px;z-index:15;display:none;
+ width:min(330px,calc(100% - 20px));max-height:68%;overflow-y:auto;
+ padding:12px;border:1px solid #b9d9d9aa;border-radius:9px;
+ background:#102f3ef2;color:#fff;box-shadow:0 4px 16px #0009;
+}
+#decorationPanel.open{display:block}
+#decorationPanel h3{font-size:13px;margin-bottom:10px}
+#decorationCategories{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.decorationCategory{padding:8px 5px;border:1px solid #ffffff55;border-radius:6px;background:#183d49;color:#d9eeee;font: bold 10px monospace;cursor:pointer}
+.decorationCategory.active{background:#367b80;border-color:#b8e5df;color:#fff}
+#decorationItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.decorationItem{
+ min-width:0;min-height:82px;padding:6px;border:1px solid #ffffff55;
+ border-radius:7px;background:#234b58;color:#fff;font:10px monospace;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ cursor:pointer;
+}
+.decorationItem img{width:100%;height:55px;object-fit:contain;image-rendering:pixelated}
+.decorationItem span{max-width:100%;overflow-wrap:anywhere;text-align:center}
+#decorationHint{
+ display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);
+ z-index:14;padding:7px 10px;border-radius:7px;background:#102f3eee;
+ color:#fff;font:11px monospace;white-space:nowrap;pointer-events:none;
+}
+#decorationHint.show{display:block}
+#decorationActions{
+ display:none;position:absolute;z-index:16;transform:translate(-50%,-100%);
+ gap:6px;align-items:center;pointer-events:auto;white-space:nowrap;
+}
+#decorationActions.show{display:flex}
+.decorationAction{
+ padding:7px 10px;border:1px solid #ffffff88;border-radius:8px;
+ color:#fff;font: bold 12px monospace;box-shadow:0 2px 7px #0008;
+ touch-action: manipulation;
+}
+#decorationConfirm{background:#237b48}
+#decorationDelete{background:#873c38}
+#decorationFlip{background:#315f86}
+#decorationsLayer{position:absolute;inset:0;z-index:auto;pointer-events:none;overflow:hidden}
+.placedDecoration{
+ position:absolute;display:block;height:auto;max-width:none;
+ transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;z-index:2;
+ image-rendering:pixelated;user-select:none;background-repeat:no-repeat;
+}
+.decorationPreview{width:100%;height:55px;background-repeat:no-repeat;background-position:center;background-size:contain;image-rendering:pixelated;}
+.decorationPreview.stone{background-size:800% 800%;}
+#decorationGhost{
+ position:absolute;display:none;z-index:7;height:auto;max-width:none;
+ transform:translate(-50%,-100%);opacity:.72;pointer-events:none;
+ image-rendering:pixelated;filter:drop-shadow(0 1px 2px #0018);background-repeat:no-repeat;
+}
+#decorationGhost.show{display:block}
+#tank.placingDecor{touch-action:none}
+#decorationActions button{position:relative;z-index:1;touch-action:manipulation;}
+#placedActions{display:none;position:absolute;z-index:17;transform:translate(-50%,-100%);gap:6px;align-items:center;white-space:nowrap;pointer-events:auto}
+#placedActions.show{display:flex}
+#placedActions button{padding:8px 11px;border:1px solid #ffffff99;border-radius:8px;color:#fff;font:bold 12px monospace;box-shadow:0 2px 7px #0008;touch-action:manipulation}
+#placedDelete{background:#873c38}#placedMove{background:#315f86}
+.fish-template{display:none!important}.fish-instance{pointer-events:auto!important;cursor:pointer;z-index:3}
+.fish-instance .fish-name-tools{position:absolute;left:50%;top:100%;transform:translate(-50%,3px) scaleX(var(--nameFlip,1));display:none;flex-direction:column;align-items:center;gap:4px;z-index:30;pointer-events:auto;white-space:nowrap;filter:drop-shadow(0 2px 3px #0009)}
+.fish-instance.name-open .fish-name-tools{display:flex}
+.fish-name-text{padding:3px 7px;border-radius:5px;background:#102f3fee;color:#fff;border:1px solid #ffffff99;font:bold 11px monospace}
+.fish-name-buttons{display:flex;gap:4px}.fish-name-buttons button{padding:4px 7px;border:1px solid #ffffff99;border-radius:5px;color:#fff;font:bold 9px monospace;cursor:pointer;touch-action:manipulation}
+.fish-name-confirm{background:#237b48}.fish-name-delete{background:#873c38}
+#fishPanel{position:absolute;top:56px;left:10px;z-index:18;display:none;width:min(330px,calc(100% - 20px));max-height:72%;overflow-y:auto;padding:12px;border:1px solid #b9d9d9aa;border-radius:9px;background:#102f3ef5;color:#fff;box-shadow:0 4px 16px #0009}
+#fishPanel.open{display:block}#fishPanel h3{font-size:13px;margin-bottom:10px}
+#fishChoices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fish-choice{padding:9px 6px;border:1px solid #ffffff55;border-radius:6px;background:#183d49;color:#fff;font:bold 10px monospace;cursor:pointer}
+.fish-choice{display:flex;align-items:center;gap:8px;text-align:left;min-height:60px;padding:6px 8px}
+.fish-choice-preview{display:block;flex:0 0 58px;width:58px;height:44px;background-repeat:no-repeat;background-position:0% 50%;background-size:500% 100%;image-rendering:pixelated;filter:saturate(.95);border-radius:4px}
+.fish-choice-name{display:block;line-height:1.35}
+#fishNameForm{display:none;margin-top:10px}#fishNameForm.open{display:block}
+#fishNameForm label{display:block;font-size:11px;margin-bottom:6px}
+#fishNameInput{width:100%;padding:10px;border:1px solid #ffffff66;border-radius:6px;background:#fff;color:#173744;font:13px monospace}
+#fishNameSubmit{width:100%;margin-top:8px;padding:9px;border:1px solid #ffffff66;border-radius:6px;background:#237b48;color:#fff;font:bold 11px monospace;cursor:pointer}
+#fishPanelHint{font-size:10px;line-height:1.4;color:#d5e6e6;margin-top:9px}
+
 </style>
 </head>
 
@@ -202,37 +292,83 @@ html,body{
   <button onclick="location.reload()">YENİLE</button>
   <button onclick="enterFullscreen()">TAM EKRAN</button>
   <button onclick="closeAquarium()">KAPAT</button>
+  <button id="fishButton" type="button">BALIKLAR</button>
+  <button id="decorationButton" type="button">DEKORASYON</button>
  </div>
 
  <div id="tank">
 
   <img id="tankImage" alt="Akvaryum">
-<div id="fish2">
+  <div id="decorationsLayer" aria-label="Yerleştirilmiş dekorasyonlar"></div>
+  <div id="decorationGhost" aria-hidden="true"></div>
+  <div id="fishPanel">
+   <h3>BALIK EKLE</h3><div id="fishChoices">
+    <button class="fish-choice" data-fish="clownfish" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Soytarı Balığı</span></button><button class="fish-choice" data-fish="moorish" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Moorish Idol</span></button>
+    <button class="fish-choice" data-fish="dory" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Mavi Cerrah (Dory)</span></button><button class="fish-choice" data-fish="mandarin" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Mandalina Balığı</span></button>
+    <button class="fish-choice" data-fish="yellowTang" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Yellow Tang</span></button><button class="fish-choice" data-fish="yellowBoxfish" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Yellow Boxfish</span></button><button class="fish-choice" data-fish="fireGoby" type="button"><span class="fish-choice-preview" aria-hidden="true"></span><span class="fish-choice-name">Fire Goby</span></button>
+   </div><form id="fishNameForm"><label id="fishNameLabel" for="fishNameInput">Balığına bir isim ver:</label><input id="fishNameInput" maxlength="20" autocomplete="off" placeholder="Balığın adı" required><button id="fishNameSubmit" type="submit">ONAYLA VE AKVARYUMA EKLE</button></form>
+   <div id="fishPanelHint">Bir tür seç, ismini yaz ve akvaryumuna ekle. Aynı türden birden fazla balık ekleyebilirsin.</div>
+  </div>
+  <div id="decorationPanel">
+   <h3>DEKORASYONLAR</h3>
+   <div id="decorationCategories"><button class="decorationCategory active" type="button" data-category="normal">DEKORASYONLAR</button><button class="decorationCategory" type="button" data-category="taslar">TAŞLAR</button></div>
+   <div id="decorationItems"></div>
+  </div>
+  <div id="decorationHint">Süsü parmağınla sürükle, sonra onayla veya sil</div>
+  <div id="decorationActions">
+   <button id="decorationConfirm" class="decorationAction" type="button">✓ ONAYLA</button>
+   <button id="decorationFlip" class="decorationAction" type="button">↔ TERS ÇEVİR</button>
+   <button id="decorationDelete" class="decorationAction" type="button">✕ SİL</button>
+  </div>
+<div id="placedActions"><button id="placedDelete" type="button">✕ SİL</button><button id="placedMove" type="button">↔ YER DEĞİŞTİR</button></div>
+<div id="fish2" class="fish-template">
    <div id="fish2Sprite"></div>
   </div>
 
-  <div id="fish3">
+  <div id="fish3" class="fish-template">
    <div id="fish3Sprite"></div>
   </div>
 
-  <div id="fish4">
+  <div id="fish4" class="fish-template">
    <div id="fish4Sprite"></div>
   </div>
+
+  <div id="fish5" class="fish-template">
+   <div id="fish5Sprite"></div>
+  </div>
+
+  <div id="fish6" class="fish-template">
+   <div id="fish6Sprite"></div>
+  </div>
+
+  <div id="fish7" class="fish-template">
+   <div id="fish7Sprite"></div>
+  </div>
+
+  <div id="fish8" class="fish-template">
+   <div id="fish8Sprite"></div>
+  </div>
+
 
   <div id="waterTint"></div>
 
   <div id="message">Küçük akvaryumuna hoş geldin!</div>
   <button id="feedButton" type="button">YEM AT</button>
+  <div id="versionTag">v37</div>
 
  </div>
 </div>
 
 <script>
 const images={
- tank:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/akvaryum.png",
- clownfish:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/yenisoytari.png",
- moorish:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/moorish.png",
- dory:"https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/dory.png"
+ tank:"./akvaryum.png",
+ clownfish:"./yenisoytari.png",
+ moorish:"./moorish.png",
+ dory:"./dory.png",
+ mandarin:"./mandalina.png",
+ yellowTang:"./sarıtang.png",
+ yellowBoxfish:"./sarıbox.png",
+ fireGoby:"./firegoby.png"
 };
 const FRAME_INTERVAL=120;
 
@@ -243,6 +379,14 @@ const fish3=document.getElementById("fish3");
 const fish3Sprite=document.getElementById("fish3Sprite");
 const fish4=document.getElementById("fish4");
 const fish4Sprite=document.getElementById("fish4Sprite");
+const fish5=document.getElementById("fish5");
+const fish5Sprite=document.getElementById("fish5Sprite");
+const fish6=document.getElementById("fish6");
+const fish6Sprite=document.getElementById("fish6Sprite");
+const fish7=document.getElementById("fish7");
+const fish7Sprite=document.getElementById("fish7Sprite");
+const fish8=document.getElementById("fish8");
+const fish8Sprite=document.getElementById("fish8Sprite");
 const message=document.getElementById("message");
 
 
@@ -253,11 +397,11 @@ tankImage.onload=()=>{
 };
 tankImage.onerror=()=>{
  tankImage.onerror=null;
- tankImage.src=images.tank;
- message.textContent="Animasyon yüklenemedi; sabit akvaryum görseli gösteriliyor.";
+ tankImage.src="./aquarium_animation.gif";
+ message.textContent="Yeni GIF yüklenemedi; eski akvaryum animasyonu kullanılıyor.";
 };
 
-tankImage.src="https://raw.githubusercontent.com/flakkasizboyle/akvaryum/5093965c6964d11e8a927b46062a65e0db8d9955/aquarium_animation.gif";
+tankImage.src="./yeniakvaryum.gif?v=2";
 
 /* BALIKLARIN ORTAK SINIRLAR İÇİNDE BAĞIMSIZ HAREKETİ */
 const aquariumBoundary=[
@@ -328,16 +472,55 @@ function updateFood(time){
  }
 }
 
-function createFishController(fishElement,spriteElement,startX,startY,frameCount=4,animateFrames=true){
+function createFishController(fishElement,spriteElement,startX,startY,frameCount=4,animateFrames=true,speciesKey=""){
  let centerX=startX,centerY=startY,vx=0,vy=0;
  let targetX=startX,targetY=startY,nextTargetTime=0,lastMoveTime=0;
  let frame=0,lastFrame=0;
  let currentAngle=0;
- const isMoorishFish=spriteElement===fish3Sprite;
+ const isMoorishFish=speciesKey==="moorish";
+ const isMandarinFish=speciesKey==="mandarin";
+ const isYellowTang=speciesKey==="yellowTang"||speciesKey==="yellowBoxfish"||speciesKey==="fireGoby";
  const moorishSequence=[0,1,2,3];
  let moorishSequenceIndex=0;
  let moorishWindow=-1,moorishEvents=[],moorishEventIndex=0,moorishPending=0;
  let moorishSpecialPhase=0;
+ const mandarinSequence=[0,1,2,3];
+ let mandarinSequenceIndex=0;
+ let mandarinWindow=-1,mandarinEvents=[],mandarinEventIndex=0,mandarinPending=0;
+ let mandarinSpecialPhase=0;
+ let yellowWindow=-1,yellowEvents=[],yellowEventIndex=0,yellowPending=0;
+ let yellowSpecialIndex=0;
+
+ function scheduleMandarinEvents(time){
+  const windowIndex=Math.floor(time/10000);
+  if(windowIndex===mandarinWindow)return;
+  mandarinWindow=windowIndex;
+  mandarinEvents=[
+   500+Math.random()*9000,
+   500+Math.random()*9000
+  ].sort((a,b)=>a-b).map(offset=>windowIndex*10000+offset);
+  mandarinEventIndex=0;
+ }
+
+ function updateMandarinEvents(time){
+  scheduleMandarinEvents(time);
+  while(mandarinEventIndex<mandarinEvents.length && time>=mandarinEvents[mandarinEventIndex]){
+   mandarinPending++;
+   mandarinEventIndex++;
+  }
+ }
+
+ function scheduleYellowEvents(time){
+  const windowIndex=Math.floor(time/10000);
+  if(windowIndex===yellowWindow)return;
+  yellowWindow=windowIndex;
+  yellowEvents=[500+Math.random()*9000,500+Math.random()*9000].sort((a,b)=>a-b).map(offset=>windowIndex*10000+offset);
+  yellowEventIndex=0;
+ }
+ function updateYellowEvents(time){
+  scheduleYellowEvents(time);
+  while(yellowEventIndex<yellowEvents.length&&time>=yellowEvents[yellowEventIndex]){yellowPending++;yellowEventIndex++;}
+ }
 
  function scheduleMoorishEvents(time){
   const windowIndex=Math.floor(time/10000);
@@ -360,7 +543,7 @@ function createFishController(fishElement,spriteElement,startX,startY,frameCount
 
  /* Soytarı balığında ilk 4 kare normal döngüde oynar.
     5. (ağız açık) kare, her 10 saniyelik aralıkta rastgele 1 veya 2 kez gösterilir. */
- const isClownfish=spriteElement===fish2Sprite;
+ const isClownfish=speciesKey==="clownfish";
  let mouthWindow=-1,mouthEvents=[];
  const mouthFrameDuration=360;
 
@@ -403,7 +586,27 @@ function createFishController(fishElement,spriteElement,startX,startY,frameCount
   const xPx=(centerX-currentHalfW)/100*rect.width;
   const yPx=(centerY-currentHalfH)/100*rect.height+yOffsetPx;
   const facing=vx< -0.08?"-1":"1";
+  fishElement.style.setProperty("--nameFlip",facing);
   fishElement.style.transform="translate3d("+xPx.toFixed(2)+"px,"+yPx.toFixed(2)+"px,0) scaleX("+facing+")";
+  updateDecorationDepth();
+ }
+ let activeDecorationDepthId=null;
+ let activeDecorationBehind=false;
+ function updateDecorationDepth(){
+  const overlap=window.findAquariumDecorationOverlap
+   ?window.findAquariumDecorationOverlap(centerX,centerY,currentHalfW,currentHalfH,activeDecorationDepthId)
+   :null;
+  if(!overlap){
+   activeDecorationDepthId=null;
+   activeDecorationBehind=false;
+   fishElement.style.zIndex="3";
+   return;
+  }
+  if(overlap.id!==activeDecorationDepthId){
+   activeDecorationDepthId=overlap.id;
+   activeDecorationBehind=Math.random()<0.5;
+  }
+  fishElement.style.zIndex=activeDecorationBehind?"1":"3";
  }
  let targetFood=null,chasingFood=false,lastSeenFoodCount=0,nextFoodScanTime=0;
  const ignoredFood=new Set();
@@ -454,6 +657,8 @@ function createFishController(fishElement,spriteElement,startX,startY,frameCount
   currentTankRect=rect;
   if(isClownfish)scheduleMouthEvents(time);
   if(isMoorishFish)updateMoorishEvents(time);
+  if(isMandarinFish)updateMandarinEvents(time);
+  if(isYellowTang)updateYellowEvents(time);
   if(animateFrames && time-lastFrame>=FRAME_INTERVAL){
    if(isClownfish){
     /* Ağız açık 5. kare yalnızca rastgele tetiklenen kısa anlarda oynar.
@@ -462,7 +667,39 @@ function createFishController(fishElement,spriteElement,startX,startY,frameCount
     spriteElement.style.backgroundPosition=(frame*25)+"% 0%";
     spriteElement.style.setProperty("--clown-frame-pos",(frame*25)+"%");
    }else{
-    if(isMoorishFish){
+    if(isYellowTang){
+     if(yellowSpecialIndex>0){
+      frame=yellowSpecialIndex-1;
+      if(yellowSpecialIndex===5){
+       yellowSpecialIndex=0;
+       mandarinSequenceIndex=0;
+      }else{
+       yellowSpecialIndex++;
+      }
+     }else if(yellowPending>0){
+      yellowPending--;
+      yellowSpecialIndex=2;
+      frame=0;
+     }else{
+      frame=mandarinSequence[mandarinSequenceIndex];
+      mandarinSequenceIndex=(mandarinSequenceIndex+1)%mandarinSequence.length;
+     }
+    }else if(isMandarinFish){
+     if(mandarinSpecialPhase===1){
+      frame=4;
+      mandarinSpecialPhase=2;
+     }else if(mandarinSpecialPhase===2){
+      frame=3;
+      mandarinSpecialPhase=0;
+     }else{
+      frame=mandarinSequence[mandarinSequenceIndex];
+      mandarinSequenceIndex=(mandarinSequenceIndex+1)%mandarinSequence.length;
+      if(frame===3 && mandarinPending>0){
+       mandarinPending--;
+       mandarinSpecialPhase=1;
+      }
+     }
+    }else if(isMoorishFish){
      if(moorishSpecialPhase===1){
       frame=4;
       moorishSpecialPhase=2;
@@ -564,15 +801,11 @@ function createFishController(fishElement,spriteElement,startX,startY,frameCount
  return update;
 }
 
-const fishControllers=[
- createFishController(fish2,fish2Sprite,68,58,5),
- createFishController(fish3,fish3Sprite,48,65,5)
-];
-/* Dory de diğer balıklar gibi akvaryum sınırları içinde yüzer.
-   Kare animasyonu kendi zamanlayıcısında kalır. */
-fishControllers.push(createFishController(fish4,fish4Sprite,77,48,5,false));
+const fishControllers=[];
+const fishRecords=[];
+/* Akvaryum boş başlar; balıklar oyuncu tarafından eklenir. */
 
-/* Dört balığın konum ve yön hesapları tek ortak kare döngüsünde yürütülür. */
+/* Beş balığın konum ve yön hesapları tek ortak kare döngüsünde yürütülür. */
 let cachedTankRect=tankElement.getBoundingClientRect();
 function refreshTankRect(){
  cachedTankRect=tankElement.getBoundingClientRect();
@@ -620,12 +853,12 @@ clownfishImage.onload=()=>{
  fish2Sprite.style.backgroundSize="500% 100%";
  fish2Sprite.style.backgroundRepeat="no-repeat";
  fish2Sprite.style.backgroundPosition="0% 0%";
+ refreshFishChoicePreviews();
  message.textContent="Soytarı balığı: koordinatlarla kesilmiş 5 kare yüklendi!";
 };
 clownfishImage.onerror=()=>{
  message.textContent="Soytarı balığı görseli yüklenemedi.";
 };
-clownfishImage.crossOrigin="anonymous";
 clownfishImage.src=images.clownfish;
 
 /* MOORISH IDOL: HAZIR 5 KARELİK SPRITESHEET */
@@ -642,12 +875,87 @@ moorishImage.onload=()=>{
  fish3Sprite.style.backgroundSize="500% 100%";
  fish3Sprite.style.backgroundRepeat="no-repeat";
  fish3Sprite.style.backgroundPosition="0% 50%";
+ refreshFishChoicePreviews();
  message.textContent="Moorish Idol balığının yeni 5 karelik animasyonu yüklendi!";
 };
 moorishImage.onerror=()=>{
  message.textContent="Moorish Idol görseli yüklenemedi. moorish.png dosyasını kontrol et.";
 };
 moorishImage.src=images.moorish;
+
+/* MANDALİNA BALIĞI: HAZIR 5 KARELİK SPRITESHEET */
+const mandarinImage=new Image();
+mandarinImage.onload=()=>{
+ const frameWidth=mandarinImage.naturalWidth/5;
+ const frameHeight=mandarinImage.naturalHeight;
+ fish5.style.width="5.2%";
+ fish5.style.aspectRatio=frameWidth+" / "+frameHeight;
+ fish5Sprite.style.backgroundImage='url("'+images.mandarin+'")';
+ fish5Sprite.style.setProperty("--fish-mask",'url("'+images.mandarin+'")');
+ fish5Sprite.style.backgroundSize="500% 100%";
+ fish5Sprite.style.backgroundRepeat="no-repeat";
+ fish5Sprite.style.backgroundPosition="0% 50%";
+ refreshFishChoicePreviews();
+ message.textContent="Mandalina balığının 5 karelik animasyonu yüklendi!";
+};
+mandarinImage.onerror=()=>{
+ message.textContent="Mandalina balığı görseli yüklenemedi. mandalina.png dosyasını kontrol et.";
+};
+mandarinImage.src=images.mandarin;
+
+/* SARI TANG: HAZIR 5 KARELİK SPRITESHEET */
+const yellowTangImage=new Image();
+yellowTangImage.onload=()=>{
+ const frameWidth=yellowTangImage.naturalWidth/5;
+ const frameHeight=yellowTangImage.naturalHeight;
+ fish6.style.width="5.2%";
+ fish6.style.aspectRatio=frameWidth+" / "+frameHeight;
+ fish6Sprite.style.backgroundImage='url("'+images.yellowTang+'")';
+ fish6Sprite.style.setProperty("--fish-mask",'url("'+images.yellowTang+'")');
+ fish6Sprite.style.backgroundSize="500% 100%";
+ fish6Sprite.style.backgroundRepeat="no-repeat";
+ fish6Sprite.style.backgroundPosition="0% 50%";
+ refreshFishChoicePreviews();
+ message.textContent="Sarı Tang balığının 5 karelik animasyonu yüklendi!";
+};
+yellowTangImage.onerror=()=>{message.textContent="Sarı Tang görseli yüklenemedi. sarıtang.png dosyasını kontrol et.";};
+yellowTangImage.src=images.yellowTang;
+
+/* SARI BOXFISH: 5 karelik spritesheet; normal 4 kare, arada ağız açma karesi. */
+const yellowBoxfishImage=new Image();
+yellowBoxfishImage.onload=()=>{
+ const frameWidth=yellowBoxfishImage.naturalWidth/5;
+ const frameHeight=yellowBoxfishImage.naturalHeight;
+ fish7.style.width="5.2%";
+ fish7.style.aspectRatio=frameWidth+" / "+frameHeight;
+ fish7Sprite.style.backgroundImage='url("'+images.yellowBoxfish+'")';
+ fish7Sprite.style.setProperty("--fish-mask",'url("'+images.yellowBoxfish+'")');
+ fish7Sprite.style.backgroundSize="500% 100%";
+ fish7Sprite.style.backgroundRepeat="no-repeat";
+ fish7Sprite.style.backgroundPosition="0% 50%";
+ refreshFishChoicePreviews();
+ message.textContent="Sarı Boxfish balığının 5 karelik animasyonu yüklendi!";
+};
+yellowBoxfishImage.onerror=()=>{message.textContent="Sarı Boxfish görseli yüklenemedi. sarıbox.png dosyasını kontrol et.";};
+yellowBoxfishImage.src=images.yellowBoxfish;
+
+/* FIRE GOBY: 5 karelik spritesheet; 5. kare ağız açık özel animasyon. */
+const fireGobyImage=new Image();
+fireGobyImage.onload=()=>{
+ const frameWidth=fireGobyImage.naturalWidth/5;
+ const frameHeight=fireGobyImage.naturalHeight;
+ fish8.style.width="5.2%";
+ fish8.style.aspectRatio=frameWidth+" / "+frameHeight;
+ fish8Sprite.style.backgroundImage='url("'+images.fireGoby+'")';
+ fish8Sprite.style.setProperty("--fish-mask",'url("'+images.fireGoby+'")');
+ fish8Sprite.style.backgroundSize="500% 100%";
+ fish8Sprite.style.backgroundRepeat="no-repeat";
+ fish8Sprite.style.backgroundPosition="0% 50%";
+ refreshFishChoicePreviews();
+ message.textContent="Fire Goby balığının 5 karelik animasyonu yüklendi!";
+};
+fireGobyImage.onerror=()=>{message.textContent="Fire Goby görseli yüklenemedi. firegoby.png dosyasını kontrol et."};
+fireGobyImage.src=images.fireGoby;
 
 /* DORY / MAVİ CERRAH BALIĞI: HAZIR 5 KARELİK SPRITESHEET */
 const doryImage=new Image();
@@ -663,6 +971,7 @@ doryImage.onload=()=>{
  fish4Sprite.style.backgroundSize="500% 100%";
  fish4Sprite.style.backgroundRepeat="no-repeat";
  fish4Sprite.style.backgroundPosition="0% 50%";
+ refreshFishChoicePreviews();
  message.textContent="Dory'nin yeni 5 karelik animasyonu yüklendi!";
  startDoryAnimation();
 };
@@ -671,8 +980,60 @@ doryImage.onerror=()=>{
 };
 doryImage.src=images.dory;
 
+/* BALIK EKLEME VE İSİMLENDİRME */
+const fishPanel=document.getElementById("fishPanel"),fishButton=document.getElementById("fishButton");
+const fishChoices=document.getElementById("fishChoices"),fishNameForm=document.getElementById("fishNameForm");
+const fishNameInput=document.getElementById("fishNameInput"),fishNameLabel=document.getElementById("fishNameLabel");
+const fishTemplates={
+ clownfish:{element:fish2,sprite:fish2Sprite,name:"Soytarı Balığı"},moorish:{element:fish3,sprite:fish3Sprite,name:"Moorish Idol"},
+ dory:{element:fish4,sprite:fish4Sprite,name:"Mavi Cerrah (Dory)"},mandarin:{element:fish5,sprite:fish5Sprite,name:"Mandalina Balığı"},
+ yellowTang:{element:fish6,sprite:fish6Sprite,name:"Yellow Tang"},yellowBoxfish:{element:fish7,sprite:fish7Sprite,name:"Yellow Boxfish"},
+ fireGoby:{element:fish8,sprite:fish8Sprite,name:"Fire Goby"}
+};
+function refreshFishChoicePreviews(){
+ document.querySelectorAll(".fish-choice[data-fish]").forEach(button=>{
+  const template=fishTemplates[button.dataset.fish];
+  const preview=button.querySelector(".fish-choice-preview");
+  if(!template||!preview)return;
+  const source=template.sprite.style.backgroundImage;
+  if(source&&source!=="none"){
+   preview.style.backgroundImage=source;
+   preview.style.backgroundSize="500% 100%";
+   preview.style.backgroundPosition="0% 50%";
+  }
+ });
+}
+refreshFishChoicePreviews();
+let pendingFishSpecies=null;
+function addFishInstance(speciesKey,name){
+ const template=fishTemplates[speciesKey];
+ if(!template||!template.sprite.style.backgroundImage){message.textContent="Bu balığın görseli henüz yüklenmedi. Birazdan tekrar dene.";return;}
+ const element=template.element.cloneNode(true);
+ element.classList.remove("fish-template");element.classList.add("fish-instance");
+ element.style.display="block";element.style.left="0";element.style.top="0";
+ const sprite=element.querySelector('[id$="Sprite"]');if(!sprite)return;
+ const tools=document.createElement("div");tools.className="fish-name-tools";
+ const nameText=document.createElement("div");nameText.className="fish-name-text";nameText.textContent=name;
+ const actions=document.createElement("div");actions.className="fish-name-buttons";
+ const confirm=document.createElement("button");confirm.type="button";confirm.className="fish-name-confirm";confirm.textContent="✓ ONAYLA";
+ const remove=document.createElement("button");remove.type="button";remove.className="fish-name-delete";remove.textContent="✕ SİL";
+ actions.append(confirm,remove);tools.append(nameText,actions);element.appendChild(tools);
+ const x=18+Math.random()*64,y=37+Math.random()*34;
+ const record={element,sprite,name,speciesKey,update:null};
+ element.addEventListener("click",event=>{if(event.target.closest(".fish-name-tools"))return;event.stopPropagation();fishRecords.forEach(other=>{if(other!==record)other.element.classList.remove("name-open");});element.classList.toggle("name-open");});
+ confirm.addEventListener("click",event=>{event.stopPropagation();element.classList.remove("name-open");});
+ remove.addEventListener("click",event=>{event.stopPropagation();const i=fishRecords.indexOf(record);if(i>=0)fishRecords.splice(i,1);const ci=fishControllers.indexOf(record.update);if(ci>=0)fishControllers.splice(ci,1);element.remove();message.textContent=name+" akvaryumdan çıkarıldı.";});
+ tankElement.appendChild(element);
+ record.update=createFishController(element,sprite,x,y,5,speciesKey!=="dory",speciesKey);
+ fishRecords.push(record);fishControllers.push(record.update);
+ if(speciesKey==="dory")startDoryAnimation(sprite);
+ message.textContent=name+" akvaryuma eklendi!";
+}
+fishButton.addEventListener("click",()=>{fishPanel.classList.toggle("open");if(fishPanel.classList.contains("open")){pendingFishSpecies=null;fishNameForm.classList.remove("open");fishChoices.style.display="grid";fishNameInput.value="";}});
+fishChoices.addEventListener("click",event=>{const choice=event.target.closest("[data-fish]");if(!choice)return;pendingFishSpecies=choice.dataset.fish;fishNameLabel.textContent=fishTemplates[pendingFishSpecies].name+" için isim seç:";fishNameForm.classList.add("open");fishChoices.style.display="none";fishNameInput.value="";fishNameInput.focus();});
+fishNameForm.addEventListener("submit",event=>{event.preventDefault();const name=fishNameInput.value.trim();if(!pendingFishSpecies||!name){fishNameInput.focus();return;}addFishInstance(pendingFishSpecies,name);pendingFishSpecies=null;fishNameForm.classList.remove("open");fishChoices.style.display="grid";fishNameInput.value="";fishPanel.classList.remove("open");});
 /* Dory'nin yüzgeç ve ağız animasyonu. Konum hareketi ortak balık kontrolcüsündedir. */
-function startDoryAnimation(){
+function startDoryAnimation(targetSprite=fish4Sprite){
  const sequence=[0,1,2,3];
  let sequenceIndex=0;
  let frame=0;
@@ -716,8 +1077,8 @@ function startDoryAnimation(){
      specialPhase=1;
     }
    }
-   fish4Sprite.style.backgroundPosition=(frame*25)+"% 50%";
-   fish4Sprite.style.setProperty("--fish-frame-pos",(frame*25)+"%");
+   targetSprite.style.backgroundPosition=(frame*25)+"% 50%";
+   targetSprite.style.setProperty("--fish-frame-pos",(frame*25)+"%");
    lastFrameTime=time;
   }
   requestAnimationFrame(animate);
@@ -725,6 +1086,302 @@ function startDoryAnimation(){
  requestAnimationFrame(animate);
 }
 
+
+// JSON TABANLI ÇOKLU DEKORASYON SİSTEMİ
+(()=>{
+ const decorationButton=document.getElementById("decorationButton");
+ const decorationPanel=document.getElementById("decorationPanel");
+ const decorationItems=document.getElementById("decorationItems");
+ const decorationsLayer=document.getElementById("decorationsLayer");
+ const decorationGhost=document.getElementById("decorationGhost");
+ const decorationHint=document.getElementById("decorationHint");
+ const decorationActions=document.getElementById("decorationActions");
+ const decorationConfirm=document.getElementById("decorationConfirm");
+ const decorationDelete=document.getElementById("decorationDelete");
+ const decorationFlip=document.getElementById("decorationFlip");
+ const placedActions=document.getElementById("placedActions");
+ const placedDelete=document.getElementById("placedDelete");
+ const placedMove=document.getElementById("placedMove");
+ const tank=tankElement;
+
+ let config=null, selectedDecoration=null, placing=false, dragging=false;
+ let activePointerId=null, ghostPosition={x:0,y:0}, editingPlacementId=null;
+ let selectedDecorationFlipped=false;
+ let placements=[];
+
+ function insidePolygon(x,y,points){
+  let inside=false;
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+   const a=points[i],b=points[j];
+   const cross=((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x);
+   if(cross)inside=!inside;
+  }
+  return inside;
+ }
+ function isStone(item){return item.category==="taslar"&&/^tas_\d+\.svg$/.test(item.file||"");}
+ function assetUrl(item){
+  return isStone(item) ? "./susler/taslar.png" : (item.file ? "./susler/"+encodeURIComponent(item.file) : item.image);
+ }
+ function applyStoneBackground(element,item){
+  const index=Number((item.id.match(/(\d+)$/)||[])[1])-1;
+  const col=index%8,row=Math.floor(index/8);
+  element.style.backgroundImage="url(./susler/taslar.png)";
+  element.style.backgroundSize="800% 800%";
+  element.style.backgroundPosition=(col/7*100)+"% "+(row/7*100)+"%";
+  element.style.backgroundRepeat="no-repeat";
+ }
+ function applyDecorationBackground(element,item){
+  if(isStone(item)){applyStoneBackground(element,item);return;}
+  element.style.backgroundImage="url(\""+assetUrl(item)+"\")";
+  element.style.backgroundSize="100% 100%";
+  element.style.backgroundPosition="center";
+  element.style.backgroundRepeat="no-repeat";
+ }
+ function validPosition(item,x,y){
+  const w=item.imageSize.width,h=item.imageSize.height,a=item.basePoint;
+  const left=x-a.x,top=y-a.y;
+  const right=left+w,bottom=top+h;
+  const withinTank=left>=0&&top>=0&&right<=config.aquarium.width&&bottom<=config.aquarium.height;
+  return withinTank;
+ }
+ function positionGhost(x,y){
+  const item=selectedDecoration;
+  if(!item||!validPosition(item,x,y)){
+   message.textContent="Dekorasyonun tamamı akvaryum içinde ve izin verilen taban alanında kalmalı.";
+   return false;
+  }
+  ghostPosition={x,y};
+  const w=item.imageSize.width,h=item.imageSize.height,a=item.basePoint;
+  decorationGhost.style.left=(x/config.aquarium.width*100)+"%";
+  decorationGhost.style.top=(y/config.aquarium.height*100)+"%";
+  decorationGhost.style.width=(w/config.aquarium.width*100)+"%";
+  decorationGhost.style.height=(h/config.aquarium.height*100)+"%";
+  decorationGhost.style.transform="translate("+(-a.x/w*100)+"%,"+(-a.y/h*100)+"%)"+(selectedDecorationFlipped?" scaleX(-1)":"");
+  decorationActions.style.left=(x/config.aquarium.width*100)+"%";
+  decorationActions.style.top=Math.max(2,(y-a.y)/config.aquarium.height*100-3)+"%";
+  return true;
+ }
+ function renderDecorationItems(){
+  const visible=config.decorations.filter(item=>
+   activeDecorationCategory==="taslar" ? item.category==="taslar" : item.category!=="taslar"
+  );
+  decorationItems.innerHTML=visible.map(item=>
+   '<button class="decorationItem" type="button" data-decoration="'+item.id+'"><div class="decorationPreview '+(isStone(item)?"stone":"") +'" data-preview="'+item.id+'"></div><span>'+item.name+'</span></button>'
+  ).join("");
+  visible.forEach(item=>{const preview=decorationItems.querySelector('[data-preview="'+item.id+'"]');if(preview)applyDecorationBackground(preview,item);});
+ }
+ let activeDecorationCategory="normal";
+ const decorationCategories=document.getElementById("decorationCategories");
+ decorationCategories.addEventListener("click",event=>{
+  const button=event.target.closest("[data-category]");
+  if(!button)return;
+  activeDecorationCategory=button.dataset.category;
+  decorationCategories.querySelectorAll("[data-category]").forEach(tab=>
+   tab.classList.toggle("active",tab===button)
+  );
+  renderDecorationItems();
+ });
+ function renderDecorations(){
+  decorationsLayer.innerHTML="";
+  placements.forEach(p=>{
+   const item=config.decorations.find(d=>d.id===p.id);
+   if(!item)return;
+   const img=document.createElement("div");
+   img.className="placedDecoration";
+   img.dataset.placementId=p.placementId;
+   applyDecorationBackground(img,item);
+   img.alt=item.name;
+   img.style.left=(p.x/config.aquarium.width*100)+"%";
+   img.style.top=(p.y/config.aquarium.height*100)+"%";
+   img.style.width=(item.imageSize.width/config.aquarium.width*100)+"%";
+   img.style.height=(item.imageSize.height/config.aquarium.height*100)+"%";
+   img.style.transform="translate("+(-item.basePoint.x/item.imageSize.width*100)+"%,"+(-item.basePoint.y/item.imageSize.height*100)+"%)"+(p.flipped?" scaleX(-1)":"");
+   decorationsLayer.appendChild(img);
+  });
+ }
+ function hidePlacedActions(){placedActions.classList.remove("show");placedActions.dataset.placementId="";}
+ function showPlacedActions(p){
+  const item=config.decorations.find(d=>d.id===p.id);if(!item)return;
+  placedActions.dataset.placementId=p.placementId;
+  placedActions.style.left=(p.x/config.aquarium.width*100)+"%";
+  placedActions.style.top=Math.max(3,(p.y-item.basePoint.y)/config.aquarium.height*100-2)+"%";
+  placedActions.classList.add("show");
+ }
+ decorationsLayer.addEventListener("click",event=>{
+  const el=event.target.closest(".placedDecoration");if(!el||placing)return;
+  event.stopPropagation();const p=placements.find(x=>x.placementId===el.dataset.placementId);if(p)showPlacedActions(p);
+ });
+ tank.addEventListener("click",event=>{if(!event.target.closest("#placedActions")&&!event.target.closest(".placedDecoration"))hidePlacedActions();});
+ placedDelete.addEventListener("click",event=>{
+  event.stopPropagation();const id=placedActions.dataset.placementId;
+  placements=placements.filter(p=>p.placementId!==id);hidePlacedActions();renderDecorations();message.textContent="Dekorasyon silindi.";
+ });
+ function beginEditingPlacement(p){
+  const item=config.decorations.find(d=>d.id===p.id);if(!item)return;
+  hidePlacedActions();selectedDecoration=item;selectedDecorationFlipped=!!p.flipped;
+  placing=true;dragging=false;activePointerId=null;editingPlacementId=p.placementId;
+  tank.classList.add("placingDecor");decorationPanel.classList.remove("open");
+  applyDecorationBackground(decorationGhost,item);decorationGhost.classList.add("show");
+  decorationHint.classList.add("show");decorationActions.classList.add("show");positionGhost(p.x,p.y);
+  message.textContent=item.name+" seçildi. Yeni konumuna sürükle ve ONAYLA.";
+ }
+ placedMove.addEventListener("click",event=>{
+  event.stopPropagation();const p=placements.find(x=>x.placementId===placedActions.dataset.placementId);if(p)beginEditingPlacement(p);
+ });
+ window.findAquariumDecorationOverlap=(fishX,fishY,fishHalfW,fishHalfH,activeId)=>{
+  if(!config||!placements.length)return null;
+  const intersects=placement=>{
+   const item=config.decorations.find(d=>d.id===placement.id);
+   if(!item||!item.imageSize||!item.basePoint)return false;
+   const left=placement.x-item.basePoint.x;
+   const top=placement.y-item.basePoint.y;
+   const right=left+item.imageSize.width;
+   const bottom=top+item.imageSize.height;
+   const fishLeft=(fishX-fishHalfW)/100*config.aquarium.width;
+   const fishRight=(fishX+fishHalfW)/100*config.aquarium.width;
+   const fishTop=(fishY-fishHalfH)/100*config.aquarium.height;
+   const fishBottom=(fishY+fishHalfH)/100*config.aquarium.height;
+   return fishRight>left&&fishLeft<right&&fishBottom>top&&fishTop<bottom;
+  };
+  if(activeId){
+   const active=placements.find(p=>p.placementId===activeId);
+   if(active&&intersects(active))return {id:activeId};
+  }
+  const next=placements.find(intersects);
+  return next?{id:next.placementId}:null;
+ };
+ function stopPlacement(){
+  hidePlacedActions();
+  placing=false;dragging=false;activePointerId=null;selectedDecoration=null;editingPlacementId=null;selectedDecorationFlipped=false;
+  decorationGhost.classList.remove("show");
+  decorationHint.classList.remove("show");
+  decorationActions.classList.remove("show");
+  tank.classList.remove("placingDecor");
+  tank.style.cursor="";
+ }
+ function updateGhostFromEvent(event){
+  const rect=tank.getBoundingClientRect();
+  const x=(event.clientX-rect.left)/rect.width*config.aquarium.width;
+  const y=(event.clientY-rect.top)/rect.height*config.aquarium.height;
+  positionGhost(x,y);
+ }
+ function beginPlacement(item){
+  selectedDecoration=item;
+  selectedDecorationFlipped=false;
+  placing=true;dragging=false;activePointerId=null;editingPlacementId=null;
+  tank.classList.add("placingDecor");
+  decorationPanel.classList.remove("open");
+  const p=item.initialPosition;
+  if(!validPosition(item,p.x,p.y)){
+   const fallback={x:config.aquarium.width/2,y:765};
+   item.initialPosition=validPosition(item,fallback.x,fallback.y)?fallback:p;
+  }
+  applyDecorationBackground(decorationGhost,item);
+  decorationGhost.classList.add("show");
+  decorationHint.classList.add("show");
+  decorationActions.classList.add("show");
+  positionGhost(item.initialPosition.x,item.initialPosition.y);
+  message.textContent=item.name+" seçildi. Sürükleyerek yerleştir, ardından onayla.";
+ }
+ decorationButton.addEventListener("click",()=>{
+  decorationPanel.classList.toggle("open");
+  if(placing)stopPlacement();
+ });
+ decorationItems.addEventListener("click",event=>{
+  const button=event.target.closest("[data-decoration]");
+  if(!button||!config)return;
+  const item=config.decorations.find(d=>d.id===button.dataset.decoration);
+  if(item)beginPlacement(item);
+ });
+ decorationConfirm.addEventListener("click",event=>{
+  event.stopPropagation();
+  if(!placing||!selectedDecoration)return;
+  const record={id:selectedDecoration.id,x:ghostPosition.x,y:ghostPosition.y,flipped:selectedDecorationFlipped};
+  if(editingPlacementId){
+   const index=placements.findIndex(p=>p.placementId===editingPlacementId);
+   if(index>=0)placements[index]={...placements[index],...record};
+  }else{
+   record.placementId="placement_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+   placements.push(record);
+  }
+  renderDecorations();stopPlacement();
+  message.textContent="Dekorasyon akvaryuma yerleştirildi.";
+ });
+ decorationFlip.addEventListener("click",event=>{
+  event.stopPropagation();
+  if(!placing||!selectedDecoration)return;
+  selectedDecorationFlipped=!selectedDecorationFlipped;
+  positionGhost(ghostPosition.x,ghostPosition.y);
+ });
+ decorationDelete.addEventListener("click",event=>{
+  event.stopPropagation();
+  if(editingPlacementId){
+   placements=placements.filter(p=>p.placementId!==editingPlacementId);
+   renderDecorations();
+  }
+  stopPlacement();
+  message.textContent="Yerleştirme iptal edildi.";
+ });
+ tank.addEventListener("pointerdown",event=>{
+  if(!placing||event.target.closest("#decorationActions")||event.target.closest("#decorationPanel")||
+     event.target.closest("#controls")||event.target.closest("#feedButton"))return;
+  dragging=true;activePointerId=event.pointerId;event.preventDefault();
+  if(tank.setPointerCapture){try{tank.setPointerCapture(event.pointerId);}catch(error){}}
+  updateGhostFromEvent(event);
+ });
+ tank.addEventListener("pointermove",event=>{
+  if(!placing||!dragging||event.pointerId!==activePointerId)return;
+  event.preventDefault();updateGhostFromEvent(event);
+ });
+ function finishDrag(event){
+  if(!dragging||event.pointerId!==activePointerId)return;
+  dragging=false;
+  if(tank.hasPointerCapture&&tank.hasPointerCapture(event.pointerId)){try{tank.releasePointerCapture(event.pointerId);}catch(error){}}
+  activePointerId=null;
+ }
+ tank.addEventListener("pointerup",finishDrag);
+ tank.addEventListener("pointercancel",finishDrag);
+ tank.addEventListener("lostpointercapture",()=>{dragging=false;activePointerId=null;});
+ [decorationConfirm,decorationDelete,decorationFlip,placedDelete,placedMove].forEach(button=>{
+  button.addEventListener("pointerdown",event=>event.stopPropagation());
+  button.addEventListener("pointerup",event=>event.stopPropagation());
+ });
+ window.addEventListener("keydown",event=>{if(event.key==="Escape"&&placing)stopPlacement();});
+
+
+ // Dekorasyon kataloğu oyunun içine alındı; konum/katalog JSON dosyası okunmaz.
+ // Dekorasyon görselleri ./susler/ klasöründen yüklenir.
+ config={"aquarium":{"width":1672,"height":941},"decorations":[{"id":"beyinmercan","name":"Beyin mercan","file":"beyinmercan.png","initialPosition":{"x":836,"y":765}},{"id":"borumercan","name":"Boru mercan","file":"borumercan.png","initialPosition":{"x":836,"y":765}},{"id":"deliklikaya","name":"Delikli kaya","file":"deliklikaya.png","initialPosition":{"x":836,"y":765}},{"id":"sutun","name":"Sütun","file":"sütun.png","initialPosition":{"x":836,"y":765}},{"id":"denizkabugu","name":"Deniz kabuğu","file":"denizkabuğu.png","initialPosition":{"x":836,"y":765}},{"id":"denizyildizi","name":"Deniz yıldızı","file":"denizyıldızı.png","initialPosition":{"x":836,"y":765}},{"id":"gecit","name":"Geçit","file":"geçit.png","initialPosition":{"x":836,"y":765}},{"id":"istiridye","name":"İstiridye","file":"istiridye.png","initialPosition":{"x":836,"y":765}},{"id":"isarettaslari","name":"İşaret taşları","file":"işarettaşları.png","initialPosition":{"x":836,"y":765}},{"id":"kristal","name":"Kristal","file":"kristal.png","initialPosition":{"x":836,"y":765}},{"id":"kirmizimercan","name":"Kırmızı mercan","file":"kırmızımercan.png","initialPosition":{"x":836,"y":765}},{"id":"tasfener","name":"Taş fener","file":"taşfener.png","initialPosition":{"x":836,"y":765}},{"id":"catlaktesti","name":"Çatlak testi","file":"çatlaktesti.png","initialPosition":{"x":148,"y":781.6666870117188}},{"id":"tas_01","name":"Taş 01","file":"tas_01.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_02","name":"Taş 02","file":"tas_02.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_03","name":"Taş 03","file":"tas_03.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_04","name":"Taş 04","file":"tas_04.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_05","name":"Taş 05","file":"tas_05.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_06","name":"Taş 06","file":"tas_06.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_07","name":"Taş 07","file":"tas_07.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_08","name":"Taş 08","file":"tas_08.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_09","name":"Taş 09","file":"tas_09.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_10","name":"Taş 10","file":"tas_10.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_11","name":"Taş 11","file":"tas_11.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_12","name":"Taş 12","file":"tas_12.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_13","name":"Taş 13","file":"tas_13.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_14","name":"Taş 14","file":"tas_14.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_15","name":"Taş 15","file":"tas_15.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_16","name":"Taş 16","file":"tas_16.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_17","name":"Taş 17","file":"tas_17.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_18","name":"Taş 18","file":"tas_18.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_19","name":"Taş 19","file":"tas_19.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_20","name":"Taş 20","file":"tas_20.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_21","name":"Taş 21","file":"tas_21.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_22","name":"Taş 22","file":"tas_22.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_23","name":"Taş 23","file":"tas_23.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_24","name":"Taş 24","file":"tas_24.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_25","name":"Taş 25","file":"tas_25.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_26","name":"Taş 26","file":"tas_26.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_27","name":"Taş 27","file":"tas_27.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_28","name":"Taş 28","file":"tas_28.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_29","name":"Taş 29","file":"tas_29.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_30","name":"Taş 30","file":"tas_30.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_31","name":"Taş 31","file":"tas_31.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_32","name":"Taş 32","file":"tas_32.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_33","name":"Taş 33","file":"tas_33.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_34","name":"Taş 34","file":"tas_34.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_35","name":"Taş 35","file":"tas_35.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_36","name":"Taş 36","file":"tas_36.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_37","name":"Taş 37","file":"tas_37.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_38","name":"Taş 38","file":"tas_38.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_39","name":"Taş 39","file":"tas_39.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_40","name":"Taş 40","file":"tas_40.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_41","name":"Taş 41","file":"tas_41.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_42","name":"Taş 42","file":"tas_42.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_43","name":"Taş 43","file":"tas_43.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_44","name":"Taş 44","file":"tas_44.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_45","name":"Taş 45","file":"tas_45.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_46","name":"Taş 46","file":"tas_46.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_47","name":"Taş 47","file":"tas_47.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_48","name":"Taş 48","file":"tas_48.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_49","name":"Taş 49","file":"tas_49.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_50","name":"Taş 50","file":"tas_50.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_51","name":"Taş 51","file":"tas_51.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_52","name":"Taş 52","file":"tas_52.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_53","name":"Taş 53","file":"tas_53.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_54","name":"Taş 54","file":"tas_54.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_55","name":"Taş 55","file":"tas_55.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_56","name":"Taş 56","file":"tas_56.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_57","name":"Taş 57","file":"tas_57.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_58","name":"Taş 58","file":"tas_58.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_59","name":"Taş 59","file":"tas_59.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_60","name":"Taş 60","file":"tas_60.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_61","name":"Taş 61","file":"tas_61.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_62","name":"Taş 62","file":"tas_62.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_63","name":"Taş 63","file":"tas_63.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_64","name":"Taş 64","file":"tas_64.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"agackoku","name":"Ağaç kökü","file":"ağaçkökü.png","initialPosition":{"x":836,"y":765}},{"id":"batik_gemi","name":"Batık gemi","file":"batık_gemi.png","initialPosition":{"x":836,"y":765}},{"id":"buyuk_mercan_2","name":"Büyük mercan 2","file":"büyükmercan (1).png","initialPosition":{"x":836,"y":765}},{"id":"dalgic_kaski","name":"Dalgıç kaskı","file":"dalgıç_kaskı.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kestanesi","name":"Deniz kestanesi","file":"deniz_kestanesi.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_2","name":"Deniz kabuğu 2","file":"denizkabuğu3.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_3","name":"Deniz kabuğu 3","file":"denizkabuğu4.png","initialPosition":{"x":836,"y":765}},{"id":"ficı","name":"Fıçı","file":"fıçı.png","initialPosition":{"x":836,"y":765}},{"id":"gemi_diregi","name":"Gemi direği","file":"gemidireği.png","initialPosition":{"x":836,"y":765}},{"id":"hazine","name":"Hazine","file":"hazine.png","initialPosition":{"x":836,"y":765}},{"id":"kayalik_2","name":"Kayalık 2","file":"kayalık (1).png","initialPosition":{"x":836,"y":765}},{"id":"kayalik","name":"Kayalık","file":"kayalık.png","initialPosition":{"x":836,"y":765}},{"id":"kule","name":"Kule","file":"kule.png","initialPosition":{"x":836,"y":765}},{"id":"kucuk_magara","name":"Küçük mağara","file":"küçük_mağara.png","initialPosition":{"x":836,"y":765}},{"id":"mor_mercan","name":"Mor mercan","file":"mor_mercan.png","initialPosition":{"x":836,"y":765}}]};
+ (async()=>{
+  try{
+   for(const item of config.decorations){
+    if(isStone(item)){
+     item.imageSize={width:128,height:128};
+     item.basePoint={x:64,y:128};
+     continue;
+    }
+    const probe=new Image();
+    probe.src=assetUrl(item);
+    await new Promise((resolve,reject)=>{
+     if(probe.complete&&probe.naturalWidth){resolve();return;}
+     probe.onload=resolve;
+     probe.onerror=()=>reject(new Error("Dekorasyon görseli yüklenemedi: "+item.name));
+    });
+    item.imageSize={width:probe.naturalWidth,height:probe.naturalHeight};
+    item.basePoint={x:item.imageSize.width/2,y:item.imageSize.height};
+   }
+   renderDecorationItems();
+   placements=[];
+   renderDecorations();
+   message.textContent=config.decorations.length+" dekorasyon yüklendi. Süsleri istediğin yere yerleştirebilirsin.";
+  }catch(error){
+   decorationItems.innerHTML='<span style="grid-column:1/-1;font-size:11px">Dekorasyonlar yüklenemedi: '+error.message+'</span>';
+   message.textContent="Dekorasyon kataloğu yüklenemedi.";
+  }
+ })();
+
+})();
+ 
 /* TAM EKRAN VE YATAY MOD */
 
 async function enterFullscreen(){
