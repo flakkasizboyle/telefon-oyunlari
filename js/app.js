@@ -110,15 +110,7 @@ function openPhoneApp(name,icon){
  }
 
 
- if(name==='Mesajlar'){
-  content.innerHTML=
-   '<div class="chat">Her şeyi tek bir yerde bırakmak istemedim.</div>'+
-   '<div class="chat mine">Peki, şifreyi nasıl bulacak?</div>'+
-   '<div class="chat">Dört rakamı doğru sıraya koyması yeterli. Ama önce fotoğrafa dikkatlice bakmalı.</div>'+
-   '<div class="chat">Sıra şu şekilde: <strong>4 - 1 - 3 - 2</strong></div>'+
-   '<div class="chat mine">Ya anlayamazsa?</div>'+
-   '<div class="chat">O zaman biraz daha dikkatli bakması gerekir. 🙂</div>';
- }else if(name==='Sudoku'){
+ if(name==='Sudoku'){
   renderSudoku();
  }else if(name==='Snake'){
   renderSnake();
