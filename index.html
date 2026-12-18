@@ -21,6 +21,10 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 .phone-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(57.3638% 58.0298%,64.1534% 55.6488%,60.0966% 54.4085%,53.0423% 56.4918%,57.2751% 58.3274%)}
 .aquarium-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(83.9061% 60.1622%,93.078% 57.3348%,92.7249% 48.8036%,71.2077% 43.0491%,62.3902% 45.6287%,62.1257% 53.9122%,83.5542% 60.2121%)}
 .window-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(59.0384% 8.4762%,55.6878% 35.6585%,80.3796% 41.6109%,83.377% 13.3371%)}
+.box-hotspot{left:0;top:0;width:100%;height:100%;clip-path:polygon(10.3611% 80.3013%,27.5569% 75.8869%,26.9405% 72.1168%,9.7447% 76.0357%)}
+#boxView{position:fixed;inset:0;z-index:11000;display:none;width:100%;height:100%;padding:0;border:0;background:#08090d;cursor:pointer;touch-action:manipulation}
+#boxView.active{display:flex;align-items:center;justify-content:center}
+#boxView img{display:block;width:100%;height:100%;object-fit:contain}
 #windowView{position:fixed;inset:0;z-index:10000;display:none;width:100%;height:100%;padding:0;border:0;background:#08090d;cursor:pointer}
 #windowView.active{display:flex;align-items:center;justify-content:center}
 #windowView img{display:block;width:100%;height:100%;object-fit:contain}
@@ -40,12 +44,17 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
   <button class="hotspot phone-hotspot" aria-label="Telefonu aç" onclick="openGamePage('telefon.html')"></button>
   <button class="hotspot aquarium-hotspot" aria-label="Akvaryumu aç" onclick="openAquariumPage()"></button>
   <button class="hotspot window-hotspot" aria-label="Pencereden dışarı bak" onclick="openWindowView()"></button>
+  <button class="hotspot box-hotspot" aria-label="Yatağın altındaki kutuyu aç" onclick="openBoxView()"></button>
 </main>
 <button id="windowView" type="button" aria-label="Odaya dön" onclick="closeWindowView()"><img src="pencere.png" alt="Pencerenin dışındaki bahçe"></button>
-<div class="version-label">v.15</div>
+<button id="boxView" type="button" aria-label="Odaya dön" onclick="closeBoxView()"><img src="kutu.png" alt="Açık LEGO kutusu"></button>
+<div class="version-label">v.16</div>
 <script>
 const gameFrame=document.getElementById("pageFrame");
 const windowView=document.getElementById("windowView");
+const boxView=document.getElementById("boxView");
+function openBoxView(){boxView.classList.add("active");}
+function closeBoxView(){boxView.classList.remove("active");}
 function openWindowView(){windowView.classList.add("active");}
 function closeWindowView(){windowView.classList.remove("active");}
 async function enterMainFullscreen(){
