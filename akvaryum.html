@@ -307,7 +307,7 @@ html,body{
   </div>
   <div id="decorationPanel">
    <h3>DEKORASYONLAR</h3>
-   <div id="decorationItems"></div>
+      <div id="decorationItems"></div>
   </div>
   <div id="decorationHint">Süsü parmağınla sürükle, sonra onayla veya sil</div>
   <div id="decorationActions">
@@ -1202,10 +1202,21 @@ function startDoryAnimation(targetSprite=fish4Sprite){
   }
   return inside;
  }
+ function isStone(item){return item.category==="taslar"&&/^tas_\d+\.svg$/.test(item.file||"");}
  function assetUrl(item){
-  return item.file ? "https://flakkasizboyle.github.io/akvaryum/susler/"+encodeURIComponent(item.file) : item.image;
+  return isStone(item) ? "https://flakkasizboyle.github.io/akvaryum/susler/taslar.png" : (item.file ? "https://flakkasizboyle.github.io/akvaryum/susler/"+encodeURIComponent(item.file) : item.image);
  }
- function applyDecorationBackground(element,item){  element.style.backgroundImage="url(\""+assetUrl(item)+"\")";
+ function applyStoneBackground(element,item){
+  const index=Number((item.id.match(/(\d+)$/)||[])[1])-1;
+  const col=index%8,row=Math.floor(index/8);
+  element.style.backgroundImage="url(https://flakkasizboyle.github.io/akvaryum/susler/taslar.png)";
+  element.style.backgroundSize="800% 800%";
+  element.style.backgroundPosition=(col/7*100)+"% "+(row/7*100)+"%";
+  element.style.backgroundRepeat="no-repeat";
+ }
+ function applyDecorationBackground(element,item){
+  if(isStone(item)){applyStoneBackground(element,item);return;}
+  element.style.backgroundImage="url(\""+assetUrl(item)+"\")";
   element.style.backgroundSize="100% 100%";
   element.style.backgroundPosition="center";
   element.style.backgroundRepeat="no-repeat";
@@ -1240,6 +1251,25 @@ function startDoryAnimation(targetSprite=fish4Sprite){
    '<button class="decorationItem" type="button" data-decoration="'+item.id+'"><div class="decorationPreview" data-preview="'+item.id+'"></div><span>'+item.name+'</span></button>'
   ).join("");
   visible.forEach(item=>{const preview=decorationItems.querySelector('[data-preview="'+item.id+'"]');if(preview)applyDecorationBackground(preview,item);});
+ }
+ function renderDecorations(){
+  decorationsLayer.innerHTML="";
+  placements.forEach(p=>{
+   const item=config.decorations.find(d=>d.id===p.id);
+   if(!item)return;
+   const img=document.createElement("div");
+   img.className="placedDecoration";
+   img.dataset.placementId=p.placementId;
+   applyDecorationBackground(img,item);
+   img.alt=item.name;
+   img.style.left=(p.x/config.aquarium.width*100)+"%";
+   img.style.top=(p.y/config.aquarium.height*100)+"%";
+   img.style.width=(item.imageSize.width/config.aquarium.width*100)+"%";
+   img.style.height=(item.imageSize.height/config.aquarium.height*100)+"%";
+   img.style.transform="translate("+(-item.basePoint.x/item.imageSize.width*100)+"%,"+(-item.basePoint.y/item.imageSize.height*100)+"%)"+(p.flipped?" scaleX(-1)":"");
+   decorationsLayer.appendChild(img);
+  });
+  if(window.saveAquariumState)window.saveAquariumState();
  }
  function hidePlacedActions(){placedActions.classList.remove("show");placedActions.dataset.placementId="";}
  function showPlacedActions(p){
@@ -1397,6 +1427,11 @@ function startDoryAnimation(targetSprite=fish4Sprite){
  (async()=>{
   try{
    for(const item of config.decorations){
+    if(isStone(item)){
+     item.imageSize={width:128,height:128};
+     item.basePoint={x:64,y:128};
+     continue;
+    }
     const probe=new Image();
     probe.src=assetUrl(item);
     await new Promise((resolve,reject)=>{
