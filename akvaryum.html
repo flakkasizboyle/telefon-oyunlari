@@ -208,9 +208,6 @@ html,body{
 }
 #decorationPanel.open{display:block}
 #decorationPanel h3{font-size:13px;margin-bottom:10px}
-#decorationCategories{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.decorationCategory{padding:8px 5px;border:1px solid #ffffff55;border-radius:6px;background:#183d49;color:#d9eeee;font: bold 10px monospace;cursor:pointer}
-.decorationCategory.active{background:#367b80;border-color:#b8e5df;color:#fff}
 #decorationItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .decorationItem{
  min-width:0;min-height:82px;padding:6px;border:1px solid #ffffff55;
@@ -246,7 +243,6 @@ html,body{
  image-rendering:pixelated;user-select:none;background-repeat:no-repeat;
 }
 .decorationPreview{width:100%;height:55px;background-repeat:no-repeat;background-position:center;background-size:contain;image-rendering:pixelated;}
-.decorationPreview.stone{background-size:800% 800%;}
 #decorationGhost{
  position:absolute;display:none;z-index:7;height:auto;max-width:none;
  transform:translate(-50%,-100%);opacity:.72;pointer-events:none;
@@ -311,7 +307,6 @@ html,body{
   </div>
   <div id="decorationPanel">
    <h3>DEKORASYONLAR</h3>
-   <div id="decorationCategories"><button class="decorationCategory active" type="button" data-category="normal">DEKORASYONLAR</button><button class="decorationCategory" type="button" data-category="taslar">TAŞLAR</button></div>
    <div id="decorationItems"></div>
   </div>
   <div id="decorationHint">Süsü parmağınla sürükle, sonra onayla veya sil</div>
@@ -354,7 +349,7 @@ html,body{
 
   <div id="message">Küçük akvaryumuna hoş geldin!</div>
   <button id="feedButton" type="button">YEM AT</button>
-  <div id="versionTag">v41</div>
+  <div id="versionTag">v42</div>
 
  </div>
 </div>
@@ -1207,21 +1202,10 @@ function startDoryAnimation(targetSprite=fish4Sprite){
   }
   return inside;
  }
- function isStone(item){return item.category==="taslar"&&/^tas_\d+\.svg$/.test(item.file||"");}
  function assetUrl(item){
-  return isStone(item) ? "https://flakkasizboyle.github.io/akvaryum/susler/taslar.png" : (item.file ? "https://flakkasizboyle.github.io/akvaryum/susler/"+encodeURIComponent(item.file) : item.image);
+  return item.file ? "https://flakkasizboyle.github.io/akvaryum/susler/"+encodeURIComponent(item.file) : item.image;
  }
- function applyStoneBackground(element,item){
-  const index=Number((item.id.match(/(\d+)$/)||[])[1])-1;
-  const col=index%8,row=Math.floor(index/8);
-  element.style.backgroundImage="url(https://flakkasizboyle.github.io/akvaryum/susler/taslar.png)";
-  element.style.backgroundSize="800% 800%";
-  element.style.backgroundPosition=(col/7*100)+"% "+(row/7*100)+"%";
-  element.style.backgroundRepeat="no-repeat";
- }
- function applyDecorationBackground(element,item){
-  if(isStone(item)){applyStoneBackground(element,item);return;}
-  element.style.backgroundImage="url(\""+assetUrl(item)+"\")";
+ function applyDecorationBackground(element,item){  element.style.backgroundImage="url(\""+assetUrl(item)+"\")";
   element.style.backgroundSize="100% 100%";
   element.style.backgroundPosition="center";
   element.style.backgroundRepeat="no-repeat";
@@ -1251,43 +1235,11 @@ function startDoryAnimation(targetSprite=fish4Sprite){
   return true;
  }
  function renderDecorationItems(){
-  const visible=config.decorations.filter(item=>
-   activeDecorationCategory==="taslar" ? item.category==="taslar" : item.category!=="taslar"
-  );
+  const visible=config.decorations;
   decorationItems.innerHTML=visible.map(item=>
-   '<button class="decorationItem" type="button" data-decoration="'+item.id+'"><div class="decorationPreview '+(isStone(item)?"stone":"") +'" data-preview="'+item.id+'"></div><span>'+item.name+'</span></button>'
+   '<button class="decorationItem" type="button" data-decoration="'+item.id+'"><div class="decorationPreview" data-preview="'+item.id+'"></div><span>'+item.name+'</span></button>'
   ).join("");
   visible.forEach(item=>{const preview=decorationItems.querySelector('[data-preview="'+item.id+'"]');if(preview)applyDecorationBackground(preview,item);});
- }
- let activeDecorationCategory="normal";
- const decorationCategories=document.getElementById("decorationCategories");
- decorationCategories.addEventListener("click",event=>{
-  const button=event.target.closest("[data-category]");
-  if(!button)return;
-  activeDecorationCategory=button.dataset.category;
-  decorationCategories.querySelectorAll("[data-category]").forEach(tab=>
-   tab.classList.toggle("active",tab===button)
-  );
-  renderDecorationItems();
- });
- function renderDecorations(){
-  decorationsLayer.innerHTML="";
-  placements.forEach(p=>{
-   const item=config.decorations.find(d=>d.id===p.id);
-   if(!item)return;
-   const img=document.createElement("div");
-   img.className="placedDecoration";
-   img.dataset.placementId=p.placementId;
-   applyDecorationBackground(img,item);
-   img.alt=item.name;
-   img.style.left=(p.x/config.aquarium.width*100)+"%";
-   img.style.top=(p.y/config.aquarium.height*100)+"%";
-   img.style.width=(item.imageSize.width/config.aquarium.width*100)+"%";
-   img.style.height=(item.imageSize.height/config.aquarium.height*100)+"%";
-   img.style.transform="translate("+(-item.basePoint.x/item.imageSize.width*100)+"%,"+(-item.basePoint.y/item.imageSize.height*100)+"%)"+(p.flipped?" scaleX(-1)":"");
-   decorationsLayer.appendChild(img);
-  });
-  if(window.saveAquariumState)window.saveAquariumState();
  }
  function hidePlacedActions(){placedActions.classList.remove("show");placedActions.dataset.placementId="";}
  function showPlacedActions(p){
@@ -1441,15 +1393,10 @@ function startDoryAnimation(targetSprite=fish4Sprite){
 
  // Dekorasyon kataloğu oyunun içine alındı; konum/katalog JSON dosyası okunmaz.
  // Dekorasyon görselleri https://flakkasizboyle.github.io/akvaryum/susler/ klasöründen yüklenir.
- config={"aquarium":{"width":1672,"height":941},"decorations":[{"id":"beyinmercan","name":"Beyin mercan","file":"beyinmercan.png","initialPosition":{"x":836,"y":765}},{"id":"borumercan","name":"Boru mercan","file":"borumercan.png","initialPosition":{"x":836,"y":765}},{"id":"deliklikaya","name":"Delikli kaya","file":"deliklikaya.png","initialPosition":{"x":836,"y":765}},{"id":"sutun","name":"Sütun","file":"sütun.png","initialPosition":{"x":836,"y":765}},{"id":"denizkabugu","name":"Deniz kabuğu","file":"denizkabuğu.png","initialPosition":{"x":836,"y":765}},{"id":"denizyildizi","name":"Deniz yıldızı","file":"denizyıldızı.png","initialPosition":{"x":836,"y":765}},{"id":"gecit","name":"Geçit","file":"geçit.png","initialPosition":{"x":836,"y":765}},{"id":"istiridye","name":"İstiridye","file":"istiridye.png","initialPosition":{"x":836,"y":765}},{"id":"isarettaslari","name":"İşaret taşları","file":"işarettaşları.png","initialPosition":{"x":836,"y":765}},{"id":"kristal","name":"Kristal","file":"kristal.png","initialPosition":{"x":836,"y":765}},{"id":"kirmizimercan","name":"Kırmızı mercan","file":"kırmızımercan.png","initialPosition":{"x":836,"y":765}},{"id":"tasfener","name":"Taş fener","file":"taşfener.png","initialPosition":{"x":836,"y":765}},{"id":"catlaktesti","name":"Çatlak testi","file":"çatlaktesti.png","initialPosition":{"x":148,"y":781.6666870117188}},{"id":"tas_01","name":"Taş 01","file":"tas_01.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_02","name":"Taş 02","file":"tas_02.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_03","name":"Taş 03","file":"tas_03.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_04","name":"Taş 04","file":"tas_04.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_05","name":"Taş 05","file":"tas_05.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_06","name":"Taş 06","file":"tas_06.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_07","name":"Taş 07","file":"tas_07.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_08","name":"Taş 08","file":"tas_08.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_09","name":"Taş 09","file":"tas_09.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_10","name":"Taş 10","file":"tas_10.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_11","name":"Taş 11","file":"tas_11.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_12","name":"Taş 12","file":"tas_12.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_13","name":"Taş 13","file":"tas_13.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_14","name":"Taş 14","file":"tas_14.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_15","name":"Taş 15","file":"tas_15.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_16","name":"Taş 16","file":"tas_16.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_17","name":"Taş 17","file":"tas_17.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_18","name":"Taş 18","file":"tas_18.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_19","name":"Taş 19","file":"tas_19.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_20","name":"Taş 20","file":"tas_20.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_21","name":"Taş 21","file":"tas_21.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_22","name":"Taş 22","file":"tas_22.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_23","name":"Taş 23","file":"tas_23.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_24","name":"Taş 24","file":"tas_24.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_25","name":"Taş 25","file":"tas_25.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_26","name":"Taş 26","file":"tas_26.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_27","name":"Taş 27","file":"tas_27.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_28","name":"Taş 28","file":"tas_28.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_29","name":"Taş 29","file":"tas_29.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_30","name":"Taş 30","file":"tas_30.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_31","name":"Taş 31","file":"tas_31.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_32","name":"Taş 32","file":"tas_32.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_33","name":"Taş 33","file":"tas_33.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_34","name":"Taş 34","file":"tas_34.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_35","name":"Taş 35","file":"tas_35.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_36","name":"Taş 36","file":"tas_36.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_37","name":"Taş 37","file":"tas_37.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_38","name":"Taş 38","file":"tas_38.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_39","name":"Taş 39","file":"tas_39.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_40","name":"Taş 40","file":"tas_40.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_41","name":"Taş 41","file":"tas_41.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_42","name":"Taş 42","file":"tas_42.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_43","name":"Taş 43","file":"tas_43.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_44","name":"Taş 44","file":"tas_44.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_45","name":"Taş 45","file":"tas_45.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_46","name":"Taş 46","file":"tas_46.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_47","name":"Taş 47","file":"tas_47.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_48","name":"Taş 48","file":"tas_48.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_49","name":"Taş 49","file":"tas_49.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_50","name":"Taş 50","file":"tas_50.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_51","name":"Taş 51","file":"tas_51.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_52","name":"Taş 52","file":"tas_52.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_53","name":"Taş 53","file":"tas_53.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_54","name":"Taş 54","file":"tas_54.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_55","name":"Taş 55","file":"tas_55.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_56","name":"Taş 56","file":"tas_56.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_57","name":"Taş 57","file":"tas_57.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_58","name":"Taş 58","file":"tas_58.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_59","name":"Taş 59","file":"tas_59.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_60","name":"Taş 60","file":"tas_60.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_61","name":"Taş 61","file":"tas_61.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_62","name":"Taş 62","file":"tas_62.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_63","name":"Taş 63","file":"tas_63.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"tas_64","name":"Taş 64","file":"tas_64.svg","category":"taslar","initialPosition":{"x":836,"y":765}},{"id":"agackoku","name":"Ağaç kökü","file":"ağaçkökü.png","initialPosition":{"x":836,"y":765}},{"id":"batik_gemi","name":"Batık gemi","file":"batık_gemi.png","initialPosition":{"x":836,"y":765}},{"id":"buyuk_mercan_2","name":"Büyük mercan 2","file":"büyükmercan (1).png","initialPosition":{"x":836,"y":765}},{"id":"dalgic_kaski","name":"Dalgıç kaskı","file":"dalgıç_kaskı.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kestanesi","name":"Deniz kestanesi","file":"deniz_kestanesi.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_2","name":"Deniz kabuğu 2","file":"denizkabuğu3.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_3","name":"Deniz kabuğu 3","file":"denizkabuğu4.png","initialPosition":{"x":836,"y":765}},{"id":"ficı","name":"Fıçı","file":"fıçı.png","initialPosition":{"x":836,"y":765}},{"id":"gemi_diregi","name":"Gemi direği","file":"gemidireği.png","initialPosition":{"x":836,"y":765}},{"id":"hazine","name":"Hazine","file":"hazine.png","initialPosition":{"x":836,"y":765}},{"id":"kayalik_2","name":"Kayalık 2","file":"kayalık (1).png","initialPosition":{"x":836,"y":765}},{"id":"kayalik","name":"Kayalık","file":"kayalık.png","initialPosition":{"x":836,"y":765}},{"id":"kule","name":"Kule","file":"kule.png","initialPosition":{"x":836,"y":765}},{"id":"kucuk_magara","name":"Küçük mağara","file":"küçük_mağara.png","initialPosition":{"x":836,"y":765}},{"id":"mor_mercan","name":"Mor mercan","file":"mor_mercan.png","initialPosition":{"x":836,"y":765}}]};
+ config={"aquarium":{"width":1672,"height":941},"decorations":[{"id":"beyinmercan","name":"Beyin mercan","file":"beyinmercan.png","initialPosition":{"x":836,"y":765}},{"id":"borumercan","name":"Boru mercan","file":"borumercan.png","initialPosition":{"x":836,"y":765}},{"id":"deliklikaya","name":"Delikli kaya","file":"deliklikaya.png","initialPosition":{"x":836,"y":765}},{"id":"sutun","name":"Sütun","file":"sütun.png","initialPosition":{"x":836,"y":765}},{"id":"denizkabugu","name":"Deniz kabuğu","file":"denizkabuğu.png","initialPosition":{"x":836,"y":765}},{"id":"denizyildizi","name":"Deniz yıldızı","file":"denizyıldızı.png","initialPosition":{"x":836,"y":765}},{"id":"gecit","name":"Geçit","file":"geçit.png","initialPosition":{"x":836,"y":765}},{"id":"istiridye","name":"İstiridye","file":"istiridye.png","initialPosition":{"x":836,"y":765}},{"id":"isarettaslari","name":"İşaret taşları","file":"işarettaşları.png","initialPosition":{"x":836,"y":765}},{"id":"kristal","name":"Kristal","file":"kristal.png","initialPosition":{"x":836,"y":765}},{"id":"kirmizimercan","name":"Kırmızı mercan","file":"kırmızımercan.png","initialPosition":{"x":836,"y":765}},{"id":"tasfener","name":"Taş fener","file":"taşfener.png","initialPosition":{"x":836,"y":765}},{"id":"catlaktesti","name":"Çatlak testi","file":"çatlaktesti.png","initialPosition":{"x":148,"y":781.6666870117188}},{"id":"agackoku","name":"Ağaç kökü","file":"ağaçkökü.png","initialPosition":{"x":836,"y":765}},{"id":"batik_gemi","name":"Batık gemi","file":"batık_gemi.png","initialPosition":{"x":836,"y":765}},{"id":"buyuk_mercan_2","name":"Büyük mercan 2","file":"büyükmercan (1).png","initialPosition":{"x":836,"y":765}},{"id":"dalgic_kaski","name":"Dalgıç kaskı","file":"dalgıç_kaskı.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kestanesi","name":"Deniz kestanesi","file":"deniz_kestanesi.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_2","name":"Deniz kabuğu 2","file":"denizkabuğu3.png","initialPosition":{"x":836,"y":765}},{"id":"deniz_kabugu_3","name":"Deniz kabuğu 3","file":"denizkabuğu4.png","initialPosition":{"x":836,"y":765}},{"id":"ficı","name":"Fıçı","file":"fıçı.png","initialPosition":{"x":836,"y":765}},{"id":"gemi_diregi","name":"Gemi direği","file":"gemidireği.png","initialPosition":{"x":836,"y":765}},{"id":"hazine","name":"Hazine","file":"hazine.png","initialPosition":{"x":836,"y":765}},{"id":"kayalik_2","name":"Kayalık 2","file":"kayalık (1).png","initialPosition":{"x":836,"y":765}},{"id":"kayalik","name":"Kayalık","file":"kayalık.png","initialPosition":{"x":836,"y":765}},{"id":"kule","name":"Kule","file":"kule.png","initialPosition":{"x":836,"y":765}},{"id":"kucuk_magara","name":"Küçük mağara","file":"küçük_mağara.png","initialPosition":{"x":836,"y":765}},{"id":"mor_mercan","name":"Mor mercan","file":"mor_mercan.png","initialPosition":{"x":836,"y":765}}]};
  (async()=>{
   try{
    for(const item of config.decorations){
-    if(isStone(item)){
-     item.imageSize={width:128,height:128};
-     item.basePoint={x:64,y:128};
-     continue;
-    }
     const probe=new Image();
     probe.src=assetUrl(item);
     await new Promise((resolve,reject)=>{
