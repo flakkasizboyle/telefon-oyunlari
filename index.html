@@ -51,7 +51,8 @@ function lockLandscape(){
   }catch(_){}
 }
 function openAquariumPage(){
-  openGamePage("akvaryum.html");
+  gameFrame.src="akvaryum.html?v=40";
+  gameFrame.classList.add("active");
   lockLandscape();
 }
 async function openBookPage(){
