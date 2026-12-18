@@ -354,7 +354,7 @@ html,body{
 
   <div id="message">Küçük akvaryumuna hoş geldin!</div>
   <button id="feedButton" type="button">YEM AT</button>
-  <div id="versionTag">v38</div>
+  <div id="versionTag">v39</div>
 
  </div>
 </div>
@@ -362,7 +362,7 @@ html,body{
 <script>
 const images={
  tank:"./akvaryum.png",
- clownfish:"./soytari_5_kare.png",
+ "./palyaco.png"
  moorish:"./moorish.png",
  dory:"./dory.png",
  mandarin:"./mandalina.png",
@@ -836,10 +836,10 @@ clownfishImage.onload=()=>{
  fish2Sprite.style.backgroundRepeat="no-repeat";
  fish2Sprite.style.backgroundPosition="0% 50%";
  refreshFishChoicePreviews();
- message.textContent="Soytarı balığının 5 karelik animasyonu yüklendi!";
+ message.textContent="Soytarı balığının yeni 5 karelik animasyonu yüklendi!";
 };
 clownfishImage.onerror=()=>{
- message.textContent="Soytarı balığı görseli yüklenemedi. soytari_5_kare.png dosyasını kontrol et.";
+ message.textContent="Soytarı balığı görseli yüklenemedi. palyaco.png dosyasını kontrol et.";
 };
 clownfishImage.src=images.clownfish;
 
